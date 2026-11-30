@@ -58,11 +58,13 @@ public class Oscars {
                 .reduce(new Element("ballots"), Element::addContent));
 
         for (Player player : PLAYERS)
-            new XMLFile(Directory.PLAYERS, player.id() + ".xml").write(player.toDOM());
+            new XMLFile(Directory.PLAYERS, player.id() + ".xml").write(player.toDOM(),
+                    "../xsl/player.xsl");
 
         for (Column category : Column.CATEGORIES) {
             CategoryChart.write(category);
-            new XMLFile(Directory.CATEGORIES, category.name() + ".xml").write(category.toDOM());
+            new XMLFile(Directory.CATEGORIES, category.name() + ".xml").write(category.toDOM(),
+                    "../xsl/category.xsl");
         }
     }
 }
