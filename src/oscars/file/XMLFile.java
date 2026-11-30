@@ -33,19 +33,25 @@ public final class XMLFile extends File {
         return new SAXBuilder().build(this).getRootElement();
     }
 
-    /** Write the given root element to this XML file */
-    public void write(Element inRootElement) throws IOException {
-        Document document = new Document()
-                .addContent(new ProcessingInstruction("xml-stylesheet",
-                        ImmutableMap.of("type", "text/xsl", "href",
-                                "../xsl/" + inRootElement.getName() + ".xsl")))
-                .addContent(new Comment("OSCARS website created by Scott McDonald"))
-                .addContent(inRootElement.clone().addContent(0,
-                        new Element("script", "http://www.w3.org/1999/xhtml").setAttribute("src",
-                                "/js/xslt-polyfill.min.js")));
+    /** Write the given root element to this XML file linking to the optional XSL file */
+    public void write(Element inRootElement, String inXslHref) throws IOException {
+        Document document = new Document(inRootElement.clone());
+        document.addContent(0, new Comment("OSCARS website created by Scott McDonald"));
+        if (inXslHref != null) {
+            document.addContent(0, new ProcessingInstruction("xml-stylesheet",
+                    ImmutableMap.of("type", "text/xsl", "href", inXslHref)));
+            document.getRootElement().addContent(0,
+                    new Element("script", "http://www.w3.org/1999/xhtml").setAttribute("src",
+                            "/js/xslt-polyfill.min.js"));
+        }
         try (Writer writer = Files.newWriter(this, StandardCharsets.UTF_8)) {
             new XMLOutputter(Format.getPrettyFormat()).output(document, writer);
         }
+    }
+
+    /** Write the given root element to this XML file without linking to an XSL file */
+    public void write(Element inRootElement) throws IOException {
+        write(inRootElement, null);
     }
 
     /** Read the root element of the definitions file without any checked exceptions */
