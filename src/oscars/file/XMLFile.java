@@ -21,8 +21,6 @@ import com.google.common.io.Files;
 /** An XML file - Immutable (though the file system itself can change) */
 @SuppressWarnings("serial")
 public final class XMLFile extends File {
-    private static final XMLFile DEFINITIONS_FILE = new XMLFile(Directory.DATA, "definitions.xml");
-
     /** Create an XMLFile in the (required) directory for the given filename */
     public XMLFile(Directory inDirectory, String inFilename) {
         super(Objects.requireNonNull(inDirectory), inFilename);
@@ -52,14 +50,5 @@ public final class XMLFile extends File {
     /** Write the given root element to this XML file without linking to an XSL file */
     public void write(Element inRootElement) throws IOException {
         write(inRootElement, null);
-    }
-
-    /** Read the root element of the definitions file without any checked exceptions */
-    public static Element readDefinitionsFile() {
-        try {
-            return DEFINITIONS_FILE.read();
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
     }
 }

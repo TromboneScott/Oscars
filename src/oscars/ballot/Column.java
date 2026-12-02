@@ -7,13 +7,14 @@ import org.jdom2.Element;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 
+import oscars.file.Directory;
 import oscars.file.XMLFile;
 
 /** A column from the ballot - Immutable */
 public final class Column {
-    private static final ImmutableMap<String, Column> MAP = XMLFile.readDefinitionsFile()
-            .getChildren("column").stream().map(Column::new)
-            .collect(ImmutableMap.toImmutableMap(Column::name, column -> column));
+    private static final XMLFile DEFINITIONS_FILE = new XMLFile(Directory.DATA, "definitions.xml");
+
+    private static final ImmutableMap<String, Column> MAP = readMap();
 
     /** All the columns in ballot order */
     static final ImmutableList<Column> ALL = ImmutableList.copyOf(MAP.values());
@@ -43,6 +44,16 @@ public final class Column {
         nominees = inColumn.getChildren("nominee").stream()
                 .map(nominee -> nominee.getAttributeValue("name"))
                 .collect(ImmutableList.toImmutableList());
+    }
+
+    /** Read the columns from the definitions file, keyed by name in ballot order */
+    private static ImmutableMap<String, Column> readMap() {
+        try {
+            return DEFINITIONS_FILE.read().getChildren("column").stream().map(Column::new)
+                    .collect(ImmutableMap.toImmutableMap(Column::name, column -> column));
+        } catch (Exception e) {
+            throw new RuntimeException("Unable to read definitions file: " + DEFINITIONS_FILE, e);
+        }
     }
 
     /** The name of this Column */

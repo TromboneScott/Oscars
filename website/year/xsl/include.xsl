@@ -52,17 +52,57 @@
       </style>
       <script>
         // Sends the HTTP request, avoiding cached responses, and performs the action
-        function http(method, url, onLoad) {
+        function http(method, url, onLoad, onError) {
           const http = new XMLHttpRequest();
           http.open(method, `${url}?_=${Date.now()}`);
           http.onload = () => onLoad(http);
+          if (onError)
+            http.onerror = http.ontimeout = () => onError(http);
           http.send();
         }
 
-        // Reads the start time relative to the system clock and performs the action
+        // Converts a timestamp such as 2026-03-15T17:00:20.423-06:00[America/Denver] to epoch
+        // milliseconds (the zone label is dropped because Date.parse can't read it, the offset
+        // is kept so the result is the same instant in every time zone)
+        function toMillis(text) {
+          return Date.parse(text.replace(/\[.*\]$/, ""));
+        }
+
+        // Returns how far the server clock is ahead of this device's clock in milliseconds,
+        // using the Date header plus the Age a cached copy has been held (both are whole
+        // seconds, so 500 ms is added to land in the middle of the second).  Returns 0, meaning
+        // use the device clock, if the response has no usable Date header.
+        function serverOffset(http, sentAt) {
+          const date = Date.parse(http.getResponseHeader("Date"));
+          if (isNaN(date))
+            return 0;
+          const age = Number(http.getResponseHeader("Age")) || 0;
+          return date + age * 1000 + 500 - (sentAt + Date.now()) / 2;
+        }
+
+        // Reads the start time (actual, or scheduled if not yet started) converted to this
+        // device's clock and performs the action
         function readStart(action) {
-          http("GET", "<xsl:value-of select="$rootDir"/>data/elapsed.txt",
-              http => action(Date.now() - Number(http.responseText)));
+          <xsl:choose>
+            <xsl:when test="$ended">
+              // Finished: the running time is fixed, so no clock is needed
+              action(Date.now() - (toMillis("<xsl:value-of select="$results/awards/@END" />") -
+                  toMillis("<xsl:call-template name="getOrDefault">
+                      <xsl:with-param name="value" select="$results/awards/@START" />
+                      <xsl:with-param name="default" select="$definitions/@curtain" />
+                    </xsl:call-template>")));
+            </xsl:when>
+            <xsl:otherwise>
+              const start = toMillis("<xsl:call-template name="getOrDefault">
+                  <xsl:with-param name="value" select="$results/awards/@START" />
+                  <xsl:with-param name="default" select="$definitions/@curtain" />
+                </xsl:call-template>");
+              const sentAt = Date.now();
+              http("HEAD", "<xsl:value-of select="$resultsFile"/>",
+                  http => action(start - serverOffset(http, sentAt)),
+                  () => action(start));
+            </xsl:otherwise>
+          </xsl:choose>
         }
 
         <xsl:if test="not($ended)">

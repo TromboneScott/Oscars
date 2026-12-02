@@ -1,11 +1,7 @@
 package oscars;
 
-import java.io.File;
 import java.io.IOException;
-import java.time.Duration;
-import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeParseException;
@@ -25,7 +21,6 @@ import org.jdom2.JDOMException;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
-import com.google.common.io.Files;
 
 import oscars.ballot.Column;
 import oscars.file.Directory;
@@ -37,9 +32,6 @@ public class Results {
     public static final Scanner STDIN = new Scanner(System.in);
 
     public static final long UPDATE_TIME = TimeUnit.SECONDS.toMillis(10);
-
-    private static final Instant CURTAIN = OffsetDateTime
-            .parse(XMLFile.readDefinitionsFile().getAttributeValue("curtain")).toInstant();
 
     private static final XMLFile RESULTS_FILE = new XMLFile(Directory.DATA, "results.xml");
 
@@ -57,19 +49,6 @@ public class Results {
 
     private final Map<ShowTimeType, ZonedDateTime> showTimes;
 
-    private final Thread elapsedUpdater = new Thread(() -> {
-        try {
-            while (true) {
-                writeElapsed();
-                Thread.sleep(UPDATE_TIME);
-            }
-        } catch (InterruptedException e) {
-            // Ignore - This means we're exiting gracefully
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    });
-
     /** Read existing Results or create new Results including the given nominee descriptions */
     Results(ImmutableMap<Column, ImmutableMap<String, String>> inNomineeMap)
             throws JDOMException, IOException {
@@ -85,7 +64,6 @@ public class Results {
                 .filter(type -> awardsDOM.getAttribute(type.name()) != null)
                 .collect(Collectors.toMap(type -> type,
                         type -> ZonedDateTime.parse(awardsDOM.getAttributeValue(type.name()))));
-        elapsedUpdater.start();
     }
 
     /** Prompt for results and return whether or not the user wants to continue entering results */
@@ -98,10 +76,8 @@ public class Results {
 
         System.out.print(Font.BROWN.apply("Enter number (0 to exit): "));
         String input = STDIN.nextLine();
-        if ("0".equals(input)) {
-            elapsedUpdater.interrupt();
+        if ("0".equals(input))
             return false;
-        }
         try {
             int entry = Integer.parseInt(input) - 1;
             if (entry < Column.CATEGORIES.size())
@@ -151,7 +127,7 @@ public class Results {
         }
     }
 
-    private void promptTime(ShowTimeType inShowTimeType) throws IOException {
+    private void promptTime(ShowTimeType inShowTimeType) {
         System.out.println("\n" + toHeader(inShowTimeType, true));
         System.out.println("Format: " + Font.CYAN.apply(LocalDateTime.now() + "\n")
                 + Font.BROWN.apply("Enter time (use * for system time or leave blank to remove):"));
@@ -165,7 +141,6 @@ public class Results {
             } catch (DateTimeParseException e) {
                 outputInvalidInput(input);
             }
-        writeElapsed();
     }
 
     /** Get the DOM Element for these Results */
@@ -183,26 +158,6 @@ public class Results {
     /** Write the given content to the results XML file */
     public static void write(Content inContent) throws IOException {
         RESULTS_FILE.write(new Element("results").addContent(inContent));
-    }
-
-    /** Write the elapsed time of the broadcast */
-    private void writeElapsed() throws IOException {
-        if (showTimes.containsKey(ShowTimeType.START))
-            writeElapsed(Duration.between(showTimes.get(ShowTimeType.START),
-                    showTimes.getOrDefault(ShowTimeType.END, ZonedDateTime.now())));
-        else
-            writeCountdown();
-    }
-
-    /** Write the countdown until the broadcast */
-    public static void writeCountdown() throws IOException {
-        writeElapsed(Duration.between(CURTAIN, Instant.now()));
-    }
-
-    /** Write the time until (negative) or since (positive) the start of the broadcast */
-    private static void writeElapsed(Duration inElapsed) throws IOException {
-        Files.write(String.valueOf(inElapsed.toMillis()).getBytes(),
-                new File(Directory.DATA, "elapsed.txt"));
     }
 
     ImmutableSet<String> winners(Column category) {
