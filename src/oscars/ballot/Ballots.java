@@ -100,7 +100,6 @@ class Ballots {
     private static void writeNewBallots() throws CsvException, InterruptedException {
         for (LocalDateTime lastTimestamp = null;; Thread.sleep(Results.UPDATE_TIME))
             try {
-                Results.writeCountdown();
                 ImmutableCollection<Ballot> ballots = new Ballots().latest();
                 LocalDateTime maxTimestamp = ballots.stream().map(Ballot::timestamp)
                         .max(LocalDateTime::compareTo).orElse(LocalDateTime.MIN);
