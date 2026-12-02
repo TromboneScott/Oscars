@@ -11,6 +11,7 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.Objects;
+import java.util.concurrent.TimeUnit;
 import java.util.function.BinaryOperator;
 import java.util.stream.Stream;
 
@@ -27,6 +28,8 @@ import oscars.Results;
 /** The data from the ballot survey - Immutable */
 class Ballots {
     private static final URL RESPONSES_URL = responsesUrl("ResponsesURL.txt");
+
+    private static final long SLEEP_MILLIS = TimeUnit.SECONDS.toMillis(10);
 
     private final ImmutableList<String> headers;
 
@@ -54,7 +57,7 @@ class Ballots {
             return new URL(lines.findFirst()
                     .orElseThrow(() -> new IOException("File is empty: " + urlFile)));
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("Unable to read URL from file: " + urlFile, e);
         }
     }
 
@@ -98,7 +101,7 @@ class Ballots {
     }
 
     private static void writeNewBallots() throws CsvException, InterruptedException {
-        for (LocalDateTime lastTimestamp = null;; Thread.sleep(Results.UPDATE_TIME))
+        for (LocalDateTime lastTimestamp = null;; Thread.sleep(SLEEP_MILLIS))
             try {
                 ImmutableCollection<Ballot> ballots = new Ballots().latest();
                 LocalDateTime maxTimestamp = ballots.stream().map(Ballot::timestamp)
