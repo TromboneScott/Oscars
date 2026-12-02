@@ -7,7 +7,6 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.Map;
 import java.util.Scanner;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -30,8 +29,6 @@ import oscars.file.XMLFile;
 public class Results {
     /** Get user input from the system's standard input */
     public static final Scanner STDIN = new Scanner(System.in);
-
-    public static final long UPDATE_TIME = TimeUnit.SECONDS.toMillis(10);
 
     private static final XMLFile RESULTS_FILE = new XMLFile(Directory.DATA, "results.xml");
 
