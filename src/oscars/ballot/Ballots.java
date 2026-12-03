@@ -107,11 +107,7 @@ class Ballots {
                 LocalDateTime maxTimestamp = ballots.stream().map(Ballot::timestamp)
                         .max(LocalDateTime::compareTo).orElse(LocalDateTime.MIN);
                 if (lastTimestamp == null || lastTimestamp.isBefore(maxTimestamp)) {
-                    Results.write(ballots.stream()
-                            .map(ballot -> new Element("player")
-                                    .setAttribute("firstName", ballot.answer(Column.FIRST_NAME))
-                                    .setAttribute("lastName", ballot.answer(Column.LAST_NAME))
-                                    .setAttribute("timestamp", ballot.timestamp().toString()))
+                    Results.write(ballots.stream().map(Ballot::toElement)
                             .reduce(new Element("ballots"), Element::addContent));
                     System.out.println(LocalDateTime.now() + " - Downloaded: " + ballots.size()
                             + " ballots - After: "

@@ -28,8 +28,8 @@ public final class Player {
         return ballot.answer(inColumn);
     }
 
-    /** Get the DOM Element for this Player */
-    public Element toDOM() {
+    /** Get the JDOM Element for this Player */
+    public Element toElement() {
         return new Element("player").setAttribute("id", id);
     }
 }

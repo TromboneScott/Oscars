@@ -140,12 +140,12 @@ public class Results {
             }
     }
 
-    /** Get the DOM Element for these Results */
-    Element toDOM() {
+    /** Get the JDOM Element for these Results */
+    Element toElement() {
         return Column.CATEGORIES.stream()
                 .map(category -> winners(category).stream()
                         .map(winner -> new Element("nominee").setAttribute("name", winner))
-                        .reduce(category.toDOM(), Element::addContent))
+                        .reduce(category.toElement(), Element::addContent))
                 .reduce(new Element("awards"), Element::addContent)
                 .setAttributes(Stream.of(ShowTimeType.values()).filter(showTimes::containsKey)
                         .map(type -> new Attribute(type.name(), showTimes.get(type).toString()))
