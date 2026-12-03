@@ -22,47 +22,32 @@ import oscars.file.XMLFile;
  * @version 7.1
  */
 public class Oscars {
-    public static final ImmutableList<Player> PLAYERS;
-
-    public static final Results RESULTS;
-
-    static {
-        System.out.println("Downloading ballots...");
-        try {
-            MappedBallots ballots = new MappedBallots();
-            PLAYERS = ballots.players();
-            RESULTS = new Results(ballots.nomineeMap());
-            writeStaticFiles();
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-    }
-
     /** Prompt for Oscars results, store them and create output files */
     public static void main(String[] inArgs) throws Exception {
+        System.out.println("Downloading ballots...");
+        MappedBallots ballots = new MappedBallots();
+        ImmutableList<Player> players = ballots.players();
+        CategoryChart categoryChart = new CategoryChart(players);
+        Results results = new Results(ballots.nomineeMap(), categoryChart);
+        writeStaticFiles(players, results, categoryChart);
+
         do {
-            Results.write(RESULTS.toElement());
+            Results.write(results.toElement());
             System.out.println();
-        } while (RESULTS.prompt());
+        } while (results.prompt());
     }
 
-    private static void writeStaticFiles() throws IOException {
-        new XMLFile(Directory.DATA, "ballots.xml").write(PLAYERS.stream()
-                .map(player -> Column.CATEGORIES.stream()
-                        .map(category -> category.toElement().setAttribute("nominee",
-                                player.answer(category)))
-                        .reduce(player.toElement(), Element::addContent)
-                        .setAttribute("firstName", player.answer(Column.FIRST_NAME))
-                        .setAttribute("lastName", player.answer(Column.LAST_NAME))
-                        .setAttribute("time", player.answer(Column.TIME)))
-                .reduce(new Element("ballots"), Element::addContent));
+    private static void writeStaticFiles(ImmutableList<Player> inPlayers, Results inResults,
+            CategoryChart inCategoryChart) throws IOException {
+        new XMLFile(Directory.DATA, "ballots.xml").write(inPlayers.stream()
+                .map(Player::toBallotElement).reduce(new Element("ballots"), Element::addContent));
 
-        for (Player player : PLAYERS)
+        for (Player player : inPlayers)
             new XMLFile(Directory.PLAYERS, player.id() + ".xml").write(player.toElement(),
                     "../xsl/player.xsl");
 
         for (Column category : Column.CATEGORIES) {
-            CategoryChart.write(category);
+            inCategoryChart.write(category, inResults.winners(category));
             new XMLFile(Directory.CATEGORIES, category.name() + ".xml").write(category.toElement(),
                     "../xsl/category.xsl");
         }
