@@ -32,4 +32,14 @@ public final class Player {
     public Element toElement() {
         return new Element("player").setAttribute("id", id);
     }
+
+    /** Get the JDOM Element for this Player's Ballot */
+    public Element toBallotElement() {
+        return Column.CATEGORIES.stream()
+                .map(category -> category.toElement().setAttribute("nominee", answer(category)))
+                .reduce(toElement(), Element::addContent)
+                .setAttribute("firstName", answer(Column.FIRST_NAME))
+                .setAttribute("lastName", answer(Column.LAST_NAME))
+                .setAttribute("time", answer(Column.TIME));
+    }
 }

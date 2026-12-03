@@ -15,12 +15,14 @@ import org.jfree.chart.renderer.category.BarRenderer;
 import org.jfree.chart.ui.RectangleInsets;
 import org.jfree.data.category.DefaultCategoryDataset;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 
 import oscars.ballot.Column;
+import oscars.ballot.Player;
 import oscars.file.Directory;
 
-/** Creates bar graphs of the nominees of a given category - Immutable */
+/** Creates bar graphs of the players' guesses for the nominees of a category - Immutable */
 final class CategoryChart {
     private static final int WIDTH = 500;
 
@@ -34,29 +36,33 @@ final class CategoryChart {
 
     private static final Paint RED = new Color(0xCC0000);
 
-    /** Write a bar graph for the given category indicating any current winners and losers */
-    static void write(Column inCategory) throws IOException {
+    private final ImmutableList<Player> players;
+
+    /** Create a CategoryChart that charts the guesses of the given players */
+    CategoryChart(ImmutableList<Player> inPlayers) {
+        players = inPlayers;
+    }
+
+    /** Write a bar graph for the given category coloring the given winners (if any) and losers */
+    void write(Column inCategory, ImmutableSet<String> inWinners) throws IOException {
         DefaultCategoryDataset dataset = new DefaultCategoryDataset();
         inCategory.nominees().forEach(nominee -> dataset.setValue(0, "nominee", nominee));
-        Oscars.PLAYERS
-                .forEach(player -> dataset.incrementValue(1, "nominee", player.answer(inCategory)));
+        players.forEach(player -> dataset.incrementValue(1, "nominee", player.answer(inCategory)));
 
         JFreeChart chart = ChartFactory.createBarChart(null, null, null, dataset);
         chart.removeLegend();
         chart.setPadding(new RectangleInsets(10, 0, 0, 25));
 
         CategoryPlot plot = chart.getCategoryPlot();
-        plot.getRangeAxis().setRange(0, Oscars.PLAYERS.size() * 1.15);
+        plot.getRangeAxis().setRange(0, players.size() * 1.15);
         plot.getDomainAxis().setCategoryLabelPositions(CategoryLabelPositions.DOWN_45);
         plot.setBackgroundPaint(BACKGROUND);
 
         BarRenderer renderer = new BarRenderer() {
-            private final ImmutableSet<String> winners = Oscars.RESULTS.winners(inCategory);
-
             @Override
             public Paint getItemPaint(final int inRowNum, final int inColumnNum) {
-                return winners.isEmpty() ? GRAY
-                        : winners.contains(inCategory.nominees().get(inColumnNum)) ? GREEN : RED;
+                return inWinners.isEmpty() ? GRAY
+                        : inWinners.contains(inCategory.nominees().get(inColumnNum)) ? GREEN : RED;
             }
         };
         renderer.setDefaultItemLabelGenerator(new StandardCategoryItemLabelGenerator());

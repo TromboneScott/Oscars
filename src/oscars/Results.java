@@ -41,15 +41,21 @@ public class Results {
 
     private final ImmutableMap<Column, ImmutableMap<String, String>> nomineeMap;
 
+    private final CategoryChart categoryChart;
+
     private final Map<Column, ImmutableSet<String>> winners = Column.CATEGORIES.stream()
             .collect(Collectors.toMap(column -> column, column -> ImmutableSet.of()));
 
     private final Map<ShowTimeType, ZonedDateTime> showTimes;
 
-    /** Read existing Results or create new Results including the given nominee descriptions */
-    Results(ImmutableMap<Column, ImmutableMap<String, String>> inNomineeMap)
-            throws JDOMException, IOException {
+    /**
+     * Read existing Results or create new Results including the given nominee descriptions, using
+     * the given CategoryChart to redraw a category's chart when its winners change
+     */
+    Results(ImmutableMap<Column, ImmutableMap<String, String>> inNomineeMap,
+            CategoryChart inCategoryChart) throws JDOMException, IOException {
         nomineeMap = inNomineeMap;
+        categoryChart = inCategoryChart;
         Element awardsDOM = RESULTS_FILE.exists() ? RESULTS_FILE.read().getChild("awards")
                 : new Element("EMPTY");
         awardsDOM.getChildren("category").forEach(
@@ -118,7 +124,7 @@ public class Results {
             winners.put(inCategory, Stream.of((input + WINNER_DELIMITER).split(WINNER_DELIMITER))
                     .mapToInt(entry -> Integer.parseInt(entry) - 1).sorted()
                     .mapToObj(inCategory.nominees()::get).collect(ImmutableSet.toImmutableSet()));
-            CategoryChart.write(inCategory);
+            categoryChart.write(inCategory, winners(inCategory));
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
             outputInvalidInput(input);
         }
