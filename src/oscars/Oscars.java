@@ -41,7 +41,7 @@ public class Oscars {
     /** Prompt for Oscars results, store them and create output files */
     public static void main(String[] inArgs) throws Exception {
         do {
-            Results.write(RESULTS.toDOM());
+            Results.write(RESULTS.toElement());
             System.out.println();
         } while (RESULTS.prompt());
     }
@@ -49,21 +49,21 @@ public class Oscars {
     private static void writeStaticFiles() throws IOException {
         new XMLFile(Directory.DATA, "ballots.xml").write(PLAYERS.stream()
                 .map(player -> Column.CATEGORIES.stream()
-                        .map(category -> category.toDOM().setAttribute("nominee",
+                        .map(category -> category.toElement().setAttribute("nominee",
                                 player.answer(category)))
-                        .reduce(player.toDOM(), Element::addContent)
+                        .reduce(player.toElement(), Element::addContent)
                         .setAttribute("firstName", player.answer(Column.FIRST_NAME))
                         .setAttribute("lastName", player.answer(Column.LAST_NAME))
                         .setAttribute("time", player.answer(Column.TIME)))
                 .reduce(new Element("ballots"), Element::addContent));
 
         for (Player player : PLAYERS)
-            new XMLFile(Directory.PLAYERS, player.id() + ".xml").write(player.toDOM(),
+            new XMLFile(Directory.PLAYERS, player.id() + ".xml").write(player.toElement(),
                     "../xsl/player.xsl");
 
         for (Column category : Column.CATEGORIES) {
             CategoryChart.write(category);
-            new XMLFile(Directory.CATEGORIES, category.name() + ".xml").write(category.toDOM(),
+            new XMLFile(Directory.CATEGORIES, category.name() + ".xml").write(category.toElement(),
                     "../xsl/category.xsl");
         }
     }

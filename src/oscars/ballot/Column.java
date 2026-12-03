@@ -70,7 +70,8 @@ public final class Column {
         return Objects.requireNonNull(MAP.get(inHeader), "Column not defined: " + inHeader);
     }
 
-    public Element toDOM() {
+    /** Get the JDOM Element for this Column */
+    public Element toElement() {
         return new Element("category").setAttribute("name", name());
     }
 }

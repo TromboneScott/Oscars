@@ -5,6 +5,8 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.stream.IntStream;
 
+import org.jdom2.Element;
+
 import com.google.common.collect.ImmutableMap;
 
 /** Answers from a ballot - Immutable */
@@ -29,5 +31,12 @@ final class Ballot {
     final LocalDateTime timestamp() {
         return LocalDateTime.parse(answer(Column.TIMESTAMP),
                 DateTimeFormatter.ofPattern("M/d/yyyy H:mm:ss"));
+    }
+
+    /** Get the JDOM Element for this Ballot */
+    Element toElement() {
+        return new Element("player").setAttribute("firstName", answer(Column.FIRST_NAME))
+                .setAttribute("lastName", answer(Column.LAST_NAME))
+                .setAttribute("timestamp", timestamp().toString());
     }
 }
