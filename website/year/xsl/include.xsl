@@ -51,6 +51,20 @@
         }
       </style>
       <script>
+        // Session storage that never throws. Safari blocks storage entirely (every call throws
+        // SecurityError) when cookies are blocked, so then nothing is remembered between reloads.
+        const storage = {
+          get(key) {
+            try { return sessionStorage.getItem(key); } catch (e) { return null; }
+          },
+          set(key, value) {
+            try { sessionStorage.setItem(key, value); } catch (e) { }
+          },
+          remove(key) {
+            try { sessionStorage.removeItem(key); } catch (e) { }
+          }
+        };
+
         // Sends the HTTP request, avoiding cached responses, and performs the action
         function http(method, url, onLoad, onError) {
           const http = new XMLHttpRequest();
@@ -156,13 +170,13 @@
                 if (document.visibilityState === "visible")
                   readModified(function(latest) {
                     if (latest !== updated) {
-                      sessionStorage.setItem('scrollPosition', window.scrollY);
+                      storage.set('scrollPosition', window.scrollY);
                       document.querySelectorAll('select[data-storage-key]').forEach(select =>
-                          sessionStorage.setItem(select.dataset.storageKey, select.value));
+                          storage.set(select.dataset.storageKey, select.value));
 
                       if (typeof table !== "undefined") {
-                        sessionStorage.setItem(table.sortColumnKey, table.sortColumn);
-                        sessionStorage.setItem(table.sortDescendingKey, table.sortDescending);
+                        storage.set(table.sortColumnKey, table.sortColumn);
+                        storage.set(table.sortDescendingKey, table.sortDescending);
                       }
 
                       window.location.reload();
@@ -188,10 +202,10 @@
 
         // Restore the vertical scroll position when new data causes the page to be reloaded
         window.addEventListener("load", () => {
-          const scrollPosition = sessionStorage.getItem('scrollPosition');
+          const scrollPosition = storage.get('scrollPosition');
           if (scrollPosition !== null)
             window.scrollTo(0, parseInt(scrollPosition, 10));
-          sessionStorage.removeItem('scrollPosition');
+          storage.remove('scrollPosition');
         });
       </script>
     </head>

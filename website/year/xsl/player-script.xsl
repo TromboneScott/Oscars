@@ -67,13 +67,13 @@
 
         this.sortColumnKey = 'sortColumn';
         this.sortDescendingKey = 'sortDescending';
-        const storedSortColumn = sessionStorage.getItem(this.sortColumnKey);
+        const storedSortColumn = storage.get(this.sortColumnKey);
         const isValidSortColumn = headers.includes(storedSortColumn);
         this.sortColumn = isValidSortColumn ? storedSortColumn : headers[defaultSort];
         this.sortDescending = isValidSortColumn &amp;&amp;
-            sessionStorage.getItem(this.sortDescendingKey) === 'true';
-        sessionStorage.removeItem(this.sortColumnKey);
-        sessionStorage.removeItem(this.sortDescendingKey);
+            storage.get(this.sortDescendingKey) === 'true';
+        storage.remove(this.sortColumnKey);
+        storage.remove(this.sortDescendingKey);
       }
 
       // Sorts the data in the table, adds arrows to the header and updates the table
