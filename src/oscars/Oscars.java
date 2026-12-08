@@ -44,12 +44,12 @@ public class Oscars {
 
         for (Player player : inPlayers)
             new XMLFile(Directory.PLAYERS, player.id() + ".xml").write(player.toElement(),
-                    "../xsl/player.xsl");
+                    "../xsl/player/page.xsl");
 
         for (Column category : Column.CATEGORIES) {
             inCategoryChart.write(category, inResults.winners(category));
             new XMLFile(Directory.CATEGORIES, category.name() + ".xml").write(category.toElement(),
-                    "../xsl/category.xsl");
+                    "../xsl/category/page.xsl");
         }
     }
 }

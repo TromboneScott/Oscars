@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- OSCARS website created by Scott McDonald -->
 <!--
-  Small pieces shared by the category views (see category.xsl).
+  Small pieces shared by the category views (see page.xsl).
 
     /definitions/column/nominee    A nominee's poster and name in a gray table cell.
     /definitions/column (chart)    The bar chart image of how players picked in a category.

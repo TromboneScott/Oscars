@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- OSCARS website created by Scott McDonald -->
 <!--
-  JavaScript shared by every player page. Included by player.xsl, which writes both
+  JavaScript shared by every player page. Included by page.xsl, which writes both
   templates inside one <script> element at the top of the page.
 
     scoring-script         Turns the results into JavaScript objects (one Category per

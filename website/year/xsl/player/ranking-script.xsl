@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- OSCARS website created by Scott McDonald -->
 <!--
-  JavaScript for the rankings table (see player-ranking-table.xsl, which calls these
+  JavaScript for the rankings table (see ranking-table.xsl, which calls these
   templates in the order listed here).
 
     ranking-player-script   Constants and the Player class (score, time, who beats whom).
@@ -14,7 +14,7 @@
       running-time-script       (part of ranking-update-script) the running time heading
       player-page-update-script (part of ranking-update-script) the player page's rank text
 
-  Parameter inPlayer: the player being viewed, if any. See player-ranking-table.xsl.
+  Parameter inPlayer: the player being viewed, if any. See ranking-table.xsl.
   Note: inside JavaScript, write && as &amp;&amp; and < as &lt; because this is XML.
 -->
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
