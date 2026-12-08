@@ -10,8 +10,8 @@
     player-guesses-table     Category / Guess / Opponent / Actual table.
     player-rankings-legend   Explains the red / green / brown names in the rankings.
 
-  The JavaScript that fills in the guesses table is in player-detail-script.xsl.
-  The rankings table at the bottom is player-table (player-ranking-table.xsl).
+  The JavaScript that fills in the guesses table is in detail-script.xsl.
+  The rankings table at the bottom is player-table (ranking-table.xsl).
 -->
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
   <xsl:template name="player-detail">

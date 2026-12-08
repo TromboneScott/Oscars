@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- OSCARS website created by Scott McDonald -->
 <!--
-  JavaScript for the guesses table on the player page (see player-detail.xsl).
+  JavaScript for the guesses table on the player page (see detail.xsl).
 
   updateGuesses() fills in the opponent column, colors the cells and adds up the scores
   whenever the "Compare to Opponent" / "Using Results" drop downs change. It is first called
-  from the rankings script (player-ranking-script.xsl) once all of the players are loaded.
+  from the rankings script (ranking-script.xsl) once all of the players are loaded.
   Note: inside JavaScript, write && as &amp;&amp; and < as &lt; because this is XML.
 -->
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">

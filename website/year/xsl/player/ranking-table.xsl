@@ -5,7 +5,7 @@
   players page and at the bottom of each player page.
 
   player-table  Writes the empty HTML table, then a <script> that fills it in. The script is
-                assembled from the templates in player-ranking-script.xsl, in this order:
+                assembled from the templates in ranking-script.xsl, in this order:
                   1. ranking-player-script  the Player class
                   2. ranking-data-script    one Player per ballot
                   3. ranking-table-script   connects the SortableTable to the HTML table
