@@ -79,9 +79,8 @@
         .filter(category => category.isAnnounced)
         .reduce((total, category) => total + category.value, 0));
     document.querySelectorAll('select[data-storage-key]').forEach(select => {
-      select.value = sessionStorage.getItem(select.dataset.storageKey) ??
-          select.options[0].value;
-      sessionStorage.removeItem(select.dataset.storageKey);
+      select.value = storage.get(select.dataset.storageKey) ?? select.options[0].value;
+      storage.remove(select.dataset.storageKey);
       select.addEventListener("change", updateGuesses);
     });
   </xsl:template>
