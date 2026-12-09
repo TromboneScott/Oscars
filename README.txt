@@ -1,4 +1,15 @@
-To start a new year:
+TIMERS
+
+Make sure the time on your local computer is accurate.  We also rely on the server time on
+site44.com to be accurate.
+
+The timer that counts down to the start of the ceremony uses the difference between the server
+time and the curtain time.  Then, when the cermony starts, the timer that shows the elapsed time
+uses the difference between the server time and the start time that was entered on you local
+computer.
+
+
+STARTING A NEW YEAR
 
 Create Google Form:
 1. Open last year's form at forms.google.com
