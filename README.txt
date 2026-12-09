@@ -1,12 +1,19 @@
 TIMERS
 
-Make sure the time on your local computer is accurate.  We also rely on the server time on
-site44.com to be accurate.
+Make sure the time on your local computer is accurate (Settings > Time & language > Sync now).
+The website also relies on the server time at site44.com being accurate.
 
-The timer that counts down to the start of the ceremony uses the difference between the server
-time and the curtain time.  Then, when the cermony starts, the timer that shows the elapsed time
-uses the difference between the server time and the start time that was entered on you local
-computer.
+The countdown to the start of the ceremony uses the difference between the server time and the
+curtain time in definitions.xml.  When the ceremony starts and the start time is entered, the
+elapsed time timer uses the difference between the server time and that start time.  Once the
+end time is entered, the elapsed time is fixed at end time minus start time and no clock is used.
+
+Start and end times entered with * use your local computer's clock.  Times that are typed in
+are read in your local computer's time zone.
+
+The server time comes from the Date and Age headers of site44.com's responses.  If a response
+has no Date header (rare), the viewer's own device clock is used instead.  All of the times
+include a UTC offset, so the timers are correct for viewers in any time zone.
 
 
 STARTING A NEW YEAR
@@ -61,7 +68,7 @@ Edit website/year/data/definitions.xml using Eclipse
 5. Update the tieBreaker values as indicated in Google Form steps above
 6. These categories have to have these exact names: Timestamp, First Name, Last Name, Time, EMail
 7. Add all the nominees under each category in the order you want them (usually alphabetical)
-  a. Using Eclipse will put all special characters such as á and é in UTF-8 format
+  a. Using Eclipse will put all special characters such as ï¿½ and ï¿½ in UTF-8 format
   b. International Feature may be sorted by country and we want it sorted by title
 8. Set the img value for each nominee
   a. Right-click on image in Google Form and select: Copy image address
