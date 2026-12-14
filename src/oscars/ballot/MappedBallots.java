@@ -46,7 +46,7 @@ public final class MappedBallots extends Ballots {
                 .collect(ImmutableList.toImmutableList());
     }
 
-    /** The survey descriptions of the nominees in the each category */
+    /** The survey descriptions of the nominees in each category */
     public ImmutableMap<Column, ImmutableMap<String, String>> nomineeMap() {
         return Column.CATEGORIES.stream().collect(ImmutableMap.toImmutableMap(category -> category,
                 category -> columnMaps.get(category).entrySet().stream().collect(
@@ -71,7 +71,7 @@ public final class MappedBallots extends Ballots {
                             StringUtils.substringBeforeLast(guess, " - ").toUpperCase())));
             for (String nominee : category.nominees())
                 if (!columnMap.containsValue(nominee)) {
-                    System.out.println("\n" + Font.title("Nominee not chosen on any Ballots"));
+                    System.out.println(Font.title("Nominee not chosen on any Ballots"));
                     System.out.println("CATEGORY: " + category.name());
                     System.out.println("NOMINEE: " + nominee);
                     System.out.print(Font.BROWN.apply("Enter Ballot Description: "));
@@ -102,7 +102,7 @@ public final class MappedBallots extends Ballots {
 
     private static String prompt(Column inCategory, String inGuess,
             ImmutableList<String> inNominees) {
-        System.out.println("\n" + Font.title(inCategory.name()));
+        System.out.println(Font.title(inCategory.name()));
         for (int nomineeNum = 0; nomineeNum < inNominees.size(); nomineeNum++)
             System.out.println(Font.menuNumber(nomineeNum) + inNominees.get(nomineeNum));
         System.out.print(Font.BROWN.apply(inGuess) + " = ");
