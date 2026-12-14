@@ -6,6 +6,7 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -23,7 +24,7 @@ import com.google.common.collect.ImmutableSet;
 import oscars.ballot.Column;
 import oscars.console.Console;
 import oscars.console.Font;
-import oscars.file.ResultsFile;
+import oscars.file.XMLFile;
 
 /** The current results of the Oscars contest */
 public class Results {
@@ -49,7 +50,10 @@ public class Results {
             CategoryChart inCategoryChart) throws JDOMException, IOException {
         nomineeMap = inNomineeMap;
         categoryChart = inCategoryChart;
-        Element awardsDOM = ResultsFile.readAwards();
+        Element awardsDOM = Optional.ofNullable(
+                XMLFile.RESULTS_FILE.exists() ? XMLFile.RESULTS_FILE.read().getChild("awards")
+                        : null)
+                .orElseGet(() -> new Element("EMPTY"));
         awardsDOM.getChildren("category").forEach(
                 categoryDOM -> winners.put(Column.of(categoryDOM.getAttributeValue("name")),
                         categoryDOM.getChildren("nominee").stream()
@@ -64,14 +68,14 @@ public class Results {
     /** Write these results and prompt for updates until user enters 0 to exit */
     void updateUntilExit() throws IOException {
         for (boolean update = true; update; update = prompt())
-            ResultsFile.write(Column.CATEGORIES.stream()
+            XMLFile.RESULTS_FILE.write(new Element("results").addContent(Column.CATEGORIES.stream()
                     .map(category -> winners(category).stream()
                             .map(winner -> new Element("nominee").setAttribute("name", winner))
                             .reduce(category.toElement(), Element::addContent))
                     .reduce(new Element("awards"), Element::addContent)
                     .setAttributes(Stream.of(ShowTimeType.values()).filter(showTimes::containsKey)
                             .map(type -> new Attribute(type.name(), showTimes.get(type).toString()))
-                            .collect(ImmutableList.toImmutableList())));
+                            .collect(ImmutableList.toImmutableList()))));
     }
 
     /** Prompt for results and return whether or not the user wants to continue entering results */

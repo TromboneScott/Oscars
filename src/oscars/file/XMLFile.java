@@ -21,6 +21,8 @@ import com.google.common.io.Files;
 /** An XML file - Immutable (though the file system itself can change) */
 @SuppressWarnings("serial")
 public final class XMLFile extends File {
+    public static final XMLFile RESULTS_FILE = new XMLFile(Directory.DATA, "results.xml");
+
     /** Create an XMLFile in the (required) directory for the given filename */
     public XMLFile(Directory inDirectory, String inFilename) {
         super(Objects.requireNonNull(inDirectory), inFilename);
