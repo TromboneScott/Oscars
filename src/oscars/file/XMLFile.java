@@ -26,7 +26,7 @@ public final class XMLFile extends File {
         super(Objects.requireNonNull(inDirectory), inFilename);
     }
 
-    /** Get the root element of this XML file */
+    /** Read the root element from this XML file */
     public Element read() throws JDOMException, IOException {
         return new SAXBuilder().build(this).getRootElement();
     }

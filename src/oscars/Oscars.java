@@ -30,11 +30,7 @@ public class Oscars {
         CategoryChart categoryChart = new CategoryChart(players);
         Results results = new Results(ballots.nomineeMap(), categoryChart);
         writeStaticFiles(players, results, categoryChart);
-
-        do {
-            Results.write(results.toElement());
-            System.out.println();
-        } while (results.prompt());
+        results.updateUntilExit();
     }
 
     private static void writeStaticFiles(ImmutableList<Player> inPlayers, Results inResults,

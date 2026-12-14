@@ -35,6 +35,8 @@ class Ballots {
 
     private final ImmutableCollection<Ballot> all;
 
+    private final ImmutableCollection<Ballot> latest;
+
     /** Output either the name and timestamp or the email for each Ballot */
     public static void main(String[] inArgs) throws Exception {
         if (inArgs.length == 0)
@@ -81,6 +83,13 @@ class Ballots {
                                     String.CASE_INSENSITIVE_ORDER)
                             .thenComparing(Ballot::timestamp))
                     .collect(ImmutableList.toImmutableList());
+            latest = all.stream()
+                    .collect(ImmutableMap.toImmutableMap(
+                            ballot -> ImmutableList.of(ballot.answer(Column.FIRST_NAME),
+                                    ballot.answer(Column.LAST_NAME)),
+                            ballot -> ballot,
+                            BinaryOperator.maxBy(Comparator.comparing(Ballot::timestamp))))
+                    .values();
         }
     }
 
@@ -91,19 +100,13 @@ class Ballots {
 
     /** The latest ballot for each Player */
     final ImmutableCollection<Ballot> latest() {
-        return all.stream()
-                .collect(ImmutableMap.toImmutableMap(
-                        ballot -> ImmutableList.of(ballot.answer(Column.FIRST_NAME),
-                                ballot.answer(Column.LAST_NAME)),
-                        ballot -> ballot,
-                        BinaryOperator.maxBy(Comparator.comparing(Ballot::timestamp))))
-                .values();
+        return latest;
     }
 
     private static void writeNewBallots() throws CsvException, InterruptedException {
         for (LocalDateTime lastTimestamp = null;; Thread.sleep(SLEEP_MILLIS))
             try {
-                ImmutableCollection<Ballot> ballots = new Ballots().latest();
+                ImmutableCollection<Ballot> ballots = new Ballots().latest;
                 LocalDateTime maxTimestamp = ballots.stream().map(Ballot::timestamp)
                         .max(LocalDateTime::compareTo).orElse(LocalDateTime.MIN);
                 if (lastTimestamp == null || lastTimestamp.isBefore(maxTimestamp)) {

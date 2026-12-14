@@ -28,7 +28,7 @@ public enum Font {
 
     /** Format the title using BOLD and UNDERLINE */
     public static String title(String inTitle) {
-        return BOLD.apply(UNDERLINE.apply(inTitle));
+        return "\n" + BOLD.apply(UNDERLINE.apply(inTitle));
     }
 
     /** Create the formatted menu number for the zero-based index (adding one to it) */

@@ -17,6 +17,7 @@ import org.jdom2.Content;
 import org.jdom2.Element;
 import org.jdom2.JDOMException;
 
+import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
@@ -31,8 +32,6 @@ public class Results {
     public static final Scanner STDIN = new Scanner(System.in);
 
     private static final XMLFile RESULTS_FILE = new XMLFile(Directory.DATA, "results.xml");
-
-    private static final String WINNER_DELIMITER = ",";
 
     private static enum ShowTimeType {
         START,
@@ -69,8 +68,21 @@ public class Results {
                         type -> ZonedDateTime.parse(awardsDOM.getAttributeValue(type.name()))));
     }
 
+    /** Write these results and prompt for updates until user enters 0 to exit */
+    void updateUntilExit() throws IOException {
+        for (boolean update = true; update; update = prompt())
+            write(Column.CATEGORIES.stream()
+                    .map(category -> winners(category).stream()
+                            .map(winner -> new Element("nominee").setAttribute("name", winner))
+                            .reduce(category.toElement(), Element::addContent))
+                    .reduce(new Element("awards"), Element::addContent)
+                    .setAttributes(Stream.of(ShowTimeType.values()).filter(showTimes::containsKey)
+                            .map(type -> new Attribute(type.name(), showTimes.get(type).toString()))
+                            .collect(ImmutableList.toImmutableList())));
+    }
+
     /** Prompt for results and return whether or not the user wants to continue entering results */
-    boolean prompt() throws IOException {
+    private boolean prompt() throws IOException {
         System.out.println(Font.title("RESULTS"));
         for (int line = 0; line < Column.CATEGORIES.size() + ShowTimeType.values().length; line++)
             System.out.println(Font.menuNumber(line) + (line < Column.CATEGORIES.size()
@@ -113,7 +125,7 @@ public class Results {
     }
 
     private void promptWinner(Column inCategory) throws IOException {
-        System.out.println("\n" + toHeader(inCategory, true));
+        System.out.println(toHeader(inCategory, true));
 
         IntStream.range(0, inCategory.nominees().size()).forEach(x -> System.out.println(
                 Font.menuNumber(x) + nomineeMap.get(inCategory).get(inCategory.nominees().get(x))));
@@ -121,8 +133,8 @@ public class Results {
         System.out.print(Font.BROWN.apply("Enter number(s) (leave blank to remove): "));
         String input = STDIN.nextLine();
         try {
-            winners.put(inCategory, Stream.of((input + WINNER_DELIMITER).split(WINNER_DELIMITER))
-                    .mapToInt(entry -> Integer.parseInt(entry) - 1).sorted()
+            winners.put(inCategory, Splitter.on(',').trimResults().omitEmptyStrings()
+                    .splitToStream(input).mapToInt(entry -> Integer.parseInt(entry) - 1).sorted()
                     .mapToObj(inCategory.nominees()::get).collect(ImmutableSet.toImmutableSet()));
             categoryChart.write(inCategory, winners(inCategory));
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
@@ -131,7 +143,7 @@ public class Results {
     }
 
     private void promptTime(ShowTimeType inShowTimeType) {
-        System.out.println("\n" + toHeader(inShowTimeType, true));
+        System.out.println(toHeader(inShowTimeType, true));
         System.out.println("Format: " + Font.CYAN.apply(LocalDateTime.now() + "\n")
                 + Font.BROWN.apply("Enter time (use * for system time or leave blank to remove):"));
         String input = STDIN.nextLine();
@@ -144,18 +156,6 @@ public class Results {
             } catch (DateTimeParseException e) {
                 outputInvalidInput(input);
             }
-    }
-
-    /** Get the JDOM Element for these Results */
-    Element toElement() {
-        return Column.CATEGORIES.stream()
-                .map(category -> winners(category).stream()
-                        .map(winner -> new Element("nominee").setAttribute("name", winner))
-                        .reduce(category.toElement(), Element::addContent))
-                .reduce(new Element("awards"), Element::addContent)
-                .setAttributes(Stream.of(ShowTimeType.values()).filter(showTimes::containsKey)
-                        .map(type -> new Attribute(type.name(), showTimes.get(type).toString()))
-                        .collect(ImmutableList.toImmutableList()));
     }
 
     /** Write the given content to the results XML file */

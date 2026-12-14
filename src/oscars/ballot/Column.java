@@ -61,6 +61,7 @@ public final class Column {
         return name;
     }
 
+    /** The nominees of this Column (or empty if none found) in defined order */
     public ImmutableList<String> nominees() {
         return nominees;
     }
