@@ -23,7 +23,7 @@ import com.google.common.collect.ImmutableMap;
 import com.opencsv.CSVReader;
 import com.opencsv.exceptions.CsvException;
 
-import oscars.file.ResultsFile;
+import oscars.file.XMLFile;
 
 /** The data from the ballot survey - Immutable */
 class Ballots {
@@ -110,8 +110,9 @@ class Ballots {
                 LocalDateTime maxTimestamp = ballots.stream().map(Ballot::timestamp)
                         .max(LocalDateTime::compareTo).orElse(LocalDateTime.MIN);
                 if (lastTimestamp == null || lastTimestamp.isBefore(maxTimestamp)) {
-                    ResultsFile.write(ballots.stream().map(Ballot::toElement)
-                            .reduce(new Element("ballots"), Element::addContent));
+                    XMLFile.RESULTS_FILE.write(new Element("results")
+                            .addContent(ballots.stream().map(Ballot::toElement)
+                                    .reduce(new Element("ballots"), Element::addContent)));
                     System.out.println(LocalDateTime.now() + " - Downloaded: " + ballots.size()
                             + " ballots - After: "
                             + Duration.between(maxTimestamp, LocalDateTime.now()).toString()
