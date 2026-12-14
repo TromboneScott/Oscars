@@ -6,14 +6,12 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.Map;
-import java.util.Scanner;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.apache.commons.lang3.ObjectUtils;
 import org.jdom2.Attribute;
-import org.jdom2.Content;
 import org.jdom2.Element;
 import org.jdom2.JDOMException;
 
@@ -23,16 +21,12 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 
 import oscars.ballot.Column;
-import oscars.file.Directory;
-import oscars.file.XMLFile;
+import oscars.console.Console;
+import oscars.console.Font;
+import oscars.file.ResultsFile;
 
 /** The current results of the Oscars contest */
 public class Results {
-    /** Get user input from the system's standard input */
-    public static final Scanner STDIN = new Scanner(System.in);
-
-    private static final XMLFile RESULTS_FILE = new XMLFile(Directory.DATA, "results.xml");
-
     private static enum ShowTimeType {
         START,
         END;
@@ -55,8 +49,7 @@ public class Results {
             CategoryChart inCategoryChart) throws JDOMException, IOException {
         nomineeMap = inNomineeMap;
         categoryChart = inCategoryChart;
-        Element awardsDOM = RESULTS_FILE.exists() ? RESULTS_FILE.read().getChild("awards")
-                : new Element("EMPTY");
+        Element awardsDOM = ResultsFile.readAwards();
         awardsDOM.getChildren("category").forEach(
                 categoryDOM -> winners.put(Column.of(categoryDOM.getAttributeValue("name")),
                         categoryDOM.getChildren("nominee").stream()
@@ -71,7 +64,7 @@ public class Results {
     /** Write these results and prompt for updates until user enters 0 to exit */
     void updateUntilExit() throws IOException {
         for (boolean update = true; update; update = prompt())
-            write(Column.CATEGORIES.stream()
+            ResultsFile.write(Column.CATEGORIES.stream()
                     .map(category -> winners(category).stream()
                             .map(winner -> new Element("nominee").setAttribute("name", winner))
                             .reduce(category.toElement(), Element::addContent))
@@ -89,8 +82,7 @@ public class Results {
                     ? toHeader(Column.CATEGORIES.get(line), false)
                     : toHeader(ShowTimeType.values()[line - Column.CATEGORIES.size()], false)));
 
-        System.out.print(Font.BROWN.apply("Enter number (0 to exit): "));
-        String input = STDIN.nextLine();
+        String input = Console.prompt("Enter number (0 to exit): ");
         if ("0".equals(input))
             return false;
         try {
@@ -100,13 +92,9 @@ public class Results {
             else
                 promptTime(ShowTimeType.values()[entry - Column.CATEGORIES.size()]);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
-            outputInvalidInput(input);
+            Console.outputInvalidInput(input);
         }
         return true;
-    }
-
-    public static void outputInvalidInput(String inInput) {
-        System.out.println(Font.YELLOW.apply("\nInvalid response: ") + Font.INVERSE.apply(inInput));
     }
 
     private String toHeader(Column inCategory, boolean inTitle) {
@@ -130,23 +118,22 @@ public class Results {
         IntStream.range(0, inCategory.nominees().size()).forEach(x -> System.out.println(
                 Font.menuNumber(x) + nomineeMap.get(inCategory).get(inCategory.nominees().get(x))));
         System.out.println(Font.CYAN.apply("Put a comma between multiple winners"));
-        System.out.print(Font.BROWN.apply("Enter number(s) (leave blank to remove): "));
-        String input = STDIN.nextLine();
+        String input = Console.prompt("Enter number(s) (leave blank to remove): ");
         try {
             winners.put(inCategory, Splitter.on(',').trimResults().omitEmptyStrings()
                     .splitToStream(input).mapToInt(entry -> Integer.parseInt(entry) - 1).sorted()
                     .mapToObj(inCategory.nominees()::get).collect(ImmutableSet.toImmutableSet()));
             categoryChart.write(inCategory, winners(inCategory));
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
-            outputInvalidInput(input);
+            Console.outputInvalidInput(input);
         }
     }
 
     private void promptTime(ShowTimeType inShowTimeType) {
         System.out.println(toHeader(inShowTimeType, true));
-        System.out.println("Format: " + Font.CYAN.apply(LocalDateTime.now() + "\n")
-                + Font.BROWN.apply("Enter time (use * for system time or leave blank to remove):"));
-        String input = STDIN.nextLine();
+        System.out.println("Format: " + Font.CYAN.apply(LocalDateTime.now().toString()));
+        String input = Console
+                .prompt("Enter time (use * for system time or leave blank to remove):\n");
         if (input.isEmpty())
             showTimes.remove(inShowTimeType);
         else
@@ -154,13 +141,8 @@ public class Results {
                 showTimes.put(inShowTimeType, "*".equals(input) ? ZonedDateTime.now()
                         : LocalDateTime.parse(input).atZone(ZoneId.systemDefault()));
             } catch (DateTimeParseException e) {
-                outputInvalidInput(input);
+                Console.outputInvalidInput(input);
             }
-    }
-
-    /** Write the given content to the results XML file */
-    public static void write(Content inContent) throws IOException {
-        RESULTS_FILE.write(new Element("results").addContent(inContent));
     }
 
     ImmutableSet<String> winners(Column category) {

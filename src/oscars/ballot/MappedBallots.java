@@ -16,8 +16,8 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.opencsv.exceptions.CsvException;
 
-import oscars.Font;
-import oscars.Results;
+import oscars.console.Console;
+import oscars.console.Font;
 import oscars.file.Directory;
 import oscars.file.XMLFile;
 
@@ -74,8 +74,7 @@ public final class MappedBallots extends Ballots {
                     System.out.println(Font.title("Nominee not chosen on any Ballots"));
                     System.out.println("CATEGORY: " + category.name());
                     System.out.println("NOMINEE: " + nominee);
-                    System.out.print(Font.BROWN.apply("Enter Ballot Description: "));
-                    columnMap.put(Results.STDIN.nextLine(), nominee);
+                    columnMap.put(Console.prompt("Enter Ballot Description: "), nominee);
                 }
         }
     }
@@ -105,12 +104,11 @@ public final class MappedBallots extends Ballots {
         System.out.println(Font.title(inCategory.name()));
         for (int nomineeNum = 0; nomineeNum < inNominees.size(); nomineeNum++)
             System.out.println(Font.menuNumber(nomineeNum) + inNominees.get(nomineeNum));
-        System.out.print(Font.BROWN.apply(inGuess) + " = ");
-        String input = Results.STDIN.nextLine();
+        String input = Console.prompt(inGuess + " = ");
         try {
             return inNominees.get(Integer.parseInt(input) - 1);
         } catch (NumberFormatException | IndexOutOfBoundsException e) {
-            Results.outputInvalidInput(input);
+            Console.outputInvalidInput(input);
             return prompt(inCategory, inGuess, inNominees);
         }
     }
