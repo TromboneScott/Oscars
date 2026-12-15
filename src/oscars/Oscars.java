@@ -24,7 +24,6 @@ import oscars.file.XMLFile;
 public class Oscars {
     /** Prompt for Oscars results, store them and create output files */
     public static void main(String[] inArgs) throws Exception {
-        System.out.println("Downloading ballots...");
         MappedBallots ballots = new MappedBallots();
         ImmutableList<Player> players = ballots.players();
         CategoryChart categoryChart = new CategoryChart(players);
