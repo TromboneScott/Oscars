@@ -80,11 +80,12 @@ public class Results {
 
     /** Prompt for results and return whether or not the user wants to continue entering results */
     private boolean prompt() throws IOException {
-        System.out.println(Font.title("RESULTS"));
+        Console.outputTitle("RESULTS");
         for (int line = 0; line < Column.CATEGORIES.size() + ShowTimeType.values().length; line++)
-            System.out.println(Font.menuNumber(line) + (line < Column.CATEGORIES.size()
-                    ? toHeader(Column.CATEGORIES.get(line), false)
-                    : toHeader(ShowTimeType.values()[line - Column.CATEGORIES.size()], false)));
+            Console.outputMenuItem(line, line < Column.CATEGORIES.size()
+                    ? Column.CATEGORIES.get(line).name() + toAnswer(Column.CATEGORIES.get(line))
+                    : toName(ShowTimeType.values()[line - Column.CATEGORIES.size()])
+                            + toAnswer(ShowTimeType.values()[line - Column.CATEGORIES.size()]));
 
         String input = Console.prompt("Enter number (0 to exit): ");
         if ("0".equals(input))
@@ -101,26 +102,27 @@ public class Results {
         return true;
     }
 
-    private String toHeader(Column inCategory, boolean inTitle) {
-        return toHeader(inCategory.name(), inTitle,
-                String.join(Font.WHITE.apply(" AND "), winners(inCategory)));
+    private static String toName(ShowTimeType inShowTimeType) {
+        return "Show Time " + inShowTimeType;
     }
 
-    private String toHeader(ShowTimeType inShowTimeType, boolean inTitle) {
-        return toHeader("Show Time " + inShowTimeType, inTitle,
-                ObjectUtils.toString(showTimes.get(inShowTimeType), () -> ""));
+    private String toAnswer(Column inCategory) {
+        return toAnswer(String.join(Font.WHITE.apply(" AND "), winners(inCategory)));
     }
 
-    private static String toHeader(String inHeader, boolean inTitle, String inAnswer) {
-        return (inTitle ? Font.title(inHeader) : inHeader)
-                + (inAnswer.isEmpty() ? "" : " = " + Font.GREEN.apply(inAnswer));
+    private String toAnswer(ShowTimeType inShowTimeType) {
+        return toAnswer(ObjectUtils.toString(showTimes.get(inShowTimeType), () -> ""));
+    }
+
+    private static String toAnswer(String inAnswer) {
+        return inAnswer.isEmpty() ? "" : " = " + Font.GREEN.apply(inAnswer);
     }
 
     private void promptWinner(Column inCategory) throws IOException {
-        System.out.println(toHeader(inCategory, true));
+        Console.outputTitle(inCategory.name(), toAnswer(inCategory));
 
-        IntStream.range(0, inCategory.nominees().size()).forEach(x -> System.out.println(
-                Font.menuNumber(x) + nomineeMap.get(inCategory).get(inCategory.nominees().get(x))));
+        IntStream.range(0, inCategory.nominees().size()).forEach(x -> Console.outputMenuItem(x,
+                nomineeMap.get(inCategory).get(inCategory.nominees().get(x))));
         System.out.println(Font.CYAN.apply("Put a comma between multiple winners"));
         String input = Console.prompt("Enter number(s) (leave blank to remove): ");
         try {
@@ -134,7 +136,7 @@ public class Results {
     }
 
     private void promptTime(ShowTimeType inShowTimeType) {
-        System.out.println(toHeader(inShowTimeType, true));
+        Console.outputTitle(toName(inShowTimeType), toAnswer(inShowTimeType));
         System.out.println("Format: " + Font.CYAN.apply(LocalDateTime.now().toString()));
         String input = Console
                 .prompt("Enter time (use * for system time or leave blank to remove):\n");

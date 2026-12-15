@@ -15,6 +15,22 @@ public final class Console {
         return STDIN.nextLine();
     }
 
+    /** Output a newline and the title using BOLD and UNDERLINE */
+    public static void outputTitle(String inTitle) {
+        outputTitle(inTitle, "");
+    }
+
+    /** Output a newline and the title using BOLD and UNDERLINE and then the text as-is */
+    public static void outputTitle(String inTitle, String inText) {
+        System.out.println("\n" + Font.BOLD.apply(Font.UNDERLINE.apply(inTitle)) + inText);
+    }
+
+    /** Output a menu item with a zero-based number (add one before outputting it) */
+    public static void outputMenuItem(int inItemNumber, String inDescription) {
+        System.out.println(
+                Font.BROWN.apply(String.format("%2d: ", inItemNumber + 1)) + inDescription);
+    }
+
     /** Output a message that the given input is invalid */
     public static void outputInvalidInput(String inInput) {
         System.out.println(Font.YELLOW.apply("\nInvalid response: ") + Font.INVERSE.apply(inInput));

@@ -71,7 +71,7 @@ public final class MappedBallots extends Ballots {
                             StringUtils.substringBeforeLast(guess, " - ").toUpperCase())));
             for (String nominee : category.nominees())
                 if (!columnMap.containsValue(nominee)) {
-                    System.out.println(Font.title("Nominee not chosen on any Ballots"));
+                    Console.outputTitle("Nominee not chosen on any Ballots");
                     System.out.println("CATEGORY: " + category.name());
                     System.out.println("NOMINEE: " + nominee);
                     columnMap.put(Console.prompt("Enter Ballot Description: "), nominee);
@@ -101,9 +101,9 @@ public final class MappedBallots extends Ballots {
 
     private static String prompt(Column inCategory, String inGuess,
             ImmutableList<String> inNominees) {
-        System.out.println(Font.title(inCategory.name()));
+        Console.outputTitle(inCategory.name());
         for (int nomineeNum = 0; nomineeNum < inNominees.size(); nomineeNum++)
-            System.out.println(Font.menuNumber(nomineeNum) + inNominees.get(nomineeNum));
+            Console.outputMenuItem(nomineeNum, inNominees.get(nomineeNum));
         String input = Console.prompt(inGuess + " = ");
         try {
             return inNominees.get(Integer.parseInt(input) - 1);
