@@ -2,7 +2,7 @@ package oscars.console;
 
 import java.util.Scanner;
 
-/** Read the user's input from the console */
+/** Use the console to display output to the user and read input from the user - Immutable */
 public final class Console {
     private static final Scanner STDIN = new Scanner(System.in);
 
