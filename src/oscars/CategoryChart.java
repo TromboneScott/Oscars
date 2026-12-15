@@ -2,7 +2,6 @@ package oscars;
 
 import java.awt.Color;
 import java.awt.Paint;
-import java.io.File;
 import java.io.IOException;
 
 import org.jfree.chart.ChartFactory;
@@ -69,7 +68,7 @@ final class CategoryChart {
         renderer.setDefaultItemLabelsVisible(true);
         plot.setRenderer(renderer);
 
-        ChartUtils.saveChartAsPNG(new File(Directory.CATEGORIES, inCategory.name() + ".png"), chart,
+        ChartUtils.saveChartAsPNG(Directory.CATEGORIES.file(inCategory.name() + ".png"), chart,
                 WIDTH, HEIGHT);
     }
 }

@@ -1,17 +1,18 @@
 package oscars.file;
 
 import java.io.File;
+import java.util.Locale;
 
 /** Define the directories to be used - Immutable (though the file system itself can change) */
-@SuppressWarnings("serial")
-public final class Directory extends File {
-    public static final Directory CATEGORIES = new Directory("categories");
+public enum Directory {
+    CATEGORIES,
+    DATA,
+    PLAYERS;
 
-    public static final Directory DATA = new Directory("data");
+    private final String path = name().toLowerCase(Locale.ROOT);
 
-    public static final Directory PLAYERS = new Directory("players");
-
-    private Directory(String inPathname) {
-        super(inPathname);
+    /** Get the File with the given name in this directory */
+    public File file(String inFilename) {
+        return new File(path, inFilename);
     }
 }

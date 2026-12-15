@@ -90,15 +90,16 @@ public class Results {
         String input = Console.prompt("Enter number (0 to exit): ");
         if ("0".equals(input))
             return false;
-        try {
-            int entry = Integer.parseInt(input) - 1;
-            if (entry < Column.CATEGORIES.size())
-                promptWinner(Column.CATEGORIES.get(entry));
-            else
-                promptTime(ShowTimeType.values()[entry - Column.CATEGORIES.size()]);
-        } catch (NumberFormatException | IndexOutOfBoundsException e) {
-            Console.outputInvalidInput(input);
-        }
+        if (!input.trim().isEmpty())
+            try {
+                int entry = Integer.parseInt(input) - 1;
+                if (entry < Column.CATEGORIES.size())
+                    promptWinner(Column.CATEGORIES.get(entry));
+                else
+                    promptTime(ShowTimeType.values()[entry - Column.CATEGORIES.size()]);
+            } catch (NumberFormatException | IndexOutOfBoundsException e) {
+                Console.outputInvalidInput(input);
+            }
         return true;
     }
 

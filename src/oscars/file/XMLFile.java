@@ -4,7 +4,6 @@ import java.io.File;
 import java.io.IOException;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
-import java.util.Objects;
 
 import org.jdom2.Comment;
 import org.jdom2.Document;
@@ -25,7 +24,7 @@ public final class XMLFile extends File {
 
     /** Create an XMLFile in the (required) directory for the given filename */
     public XMLFile(Directory inDirectory, String inFilename) {
-        super(Objects.requireNonNull(inDirectory), inFilename);
+        super(inDirectory.file(inFilename).getPath());
     }
 
     /** Read the root element from this XML file */
