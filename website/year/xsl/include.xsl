@@ -170,9 +170,12 @@
                 if (document.visibilityState === "visible")
                   readModified(function(latest) {
                     if (latest !== updated) {
+                      storage.set('scrollLeft', window.scrollX);
                       storage.set('scrollPosition', window.scrollY);
                       document.querySelectorAll('select[data-storage-key]').forEach(select =>
                           storage.set(select.dataset.storageKey, select.value));
+                      document.querySelectorAll('input[type="checkbox"][data-storage-key]')
+                          .forEach(box => storage.set(box.dataset.storageKey, box.checked));
 
                       if (typeof table !== "undefined") {
                         storage.set(table.sortColumnKey, table.sortColumn);
@@ -200,13 +203,18 @@
           });
         </xsl:if>
 
-        // Restore the vertical scroll position when new data causes the page to be reloaded
-        window.addEventListener("load", () => {
-          const scrollPosition = storage.get('scrollPosition');
-          if (scrollPosition !== null)
-            window.scrollTo(0, parseInt(scrollPosition, 10));
-          storage.remove('scrollPosition');
-        });
+        // Restore the scroll position when new data causes the page to be reloaded. This is done
+        // when the page loads and again by the rankings table once it is filled in, because
+        // filling it in changes the size of the page.
+        const savedScrollLeft = storage.get('scrollLeft');
+        const savedScrollTop = storage.get('scrollPosition');
+        storage.remove('scrollLeft');
+        storage.remove('scrollPosition');
+        function restoreScroll() {
+          if (savedScrollTop !== null)
+            window.scrollTo(parseInt(savedScrollLeft, 10) || 0, parseInt(savedScrollTop, 10));
+        }
+        window.addEventListener("load", restoreScroll);
       </script>
     </head>
     <header>

@@ -4,6 +4,9 @@
   The sortable rankings table (Name / Rank / BPR / WPR / Score / Time), used on the all
   players page and at the bottom of each player page.
 
+  A check box above the table shows or hides a column for each category between Score and
+  Time. Each cell has the player's guess in that category.
+
   player-table  Writes the empty HTML table, then a <script> that fills it in. The script is
                 assembled from the templates in ranking-script.xsl, in this order:
                   1. ranking-player-script  the Player class
@@ -16,6 +19,12 @@
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
   <xsl:template name="player-table">
     <xsl:param name="inPlayer" />
+    <label>
+      <input type="checkbox" id="showGuesses" data-storage-key="showGuesses" />
+      Show all guesses
+    </label>
+    <br />
+    <br />
     <table>
       <thead>
         <tr>
@@ -43,6 +52,13 @@
             style="cursor: pointer">
             <u>Score</u>
           </th>
+          <xsl:for-each select="$results/awards/category">
+            <th id="guess{position() - 1}_header" class="guess hidden">
+              <a href="{$rootDir}categories/{@name}.xml">
+                <xsl:value-of select="@name" />
+              </a>
+            </th>
+          </xsl:for-each>
           <th id="timeText_header" class="sortable"
             onclick="table.sort('timeText')"
             style="cursor: pointer">
@@ -60,6 +76,9 @@
               <td class="rank" />
             </xsl:if>
             <td class="rank" />
+            <xsl:for-each select="$results/awards/category">
+              <td class="guess hidden" />
+            </xsl:for-each>
             <td class="rank" />
           </tr>
         </xsl:for-each>
