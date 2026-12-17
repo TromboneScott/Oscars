@@ -7,7 +7,8 @@
     ranking-player-script   Constants and the Player class (score, time, who beats whom).
     ranking-data-script     Creates one Player for every ballot. On a player page it also
                             finds the player being viewed (inPlayer).
-    ranking-table-script    Connects a SortableTable to the HTML table.
+    ranking-table-script    Connects a SortableTable to the HTML table, including the guess
+                            columns and the check box that shows them.
     ranking-update-script   Works out each player's rank, BPR (best possible rank) and WPR
                             (worst possible rank), then re-sorts the table. While the show
                             is on it repeats every half second as the clock advances.
@@ -36,6 +37,13 @@
     const ended = <xsl:value-of select="$ended"/>;
     let elapsed = -1;
 
+    // The text with any special HTML characters changed so it can be shown as it is
+    function escapeHtml(text) {
+      const element = document.createElement("div");
+      element.textContent = text;
+      return element.innerHTML;
+    }
+
     class Player {
       constructor(id, firstName, lastName, link, guesses, timeText) {
         this.id = id;
@@ -43,6 +51,8 @@
         this.lastName = lastName;
         this.link = link;
         this.guesses = guesses;
+        // The guess in each category, for the columns of the table: guess0, guess1, ...
+        guesses.forEach((guess, index) => this["guess" + index] = escapeHtml(guess));
         this.score = categories.filter((category, index) => category.correct(guesses[index]))
             .reduce((total, category) => total + category.value, 0);
         this.scoreText = formatScore(this.score);
@@ -52,6 +62,13 @@
 
       timeColor() {
         return this.time > elapsed ? ended ? "red" : "silver" : "limegreen";
+      }
+
+      // Silver until the winner is announced, then green if this player guessed right, else red
+      guessColor(categoryIndex) {
+        const category = categories[categoryIndex];
+        return !category.isAnnounced ? "silver" :
+            category.correct(this.guesses[categoryIndex]) ? "limegreen" : "red";
       }
 
       lostTo(opponent) {
@@ -116,17 +133,34 @@
   </xsl:template>
 
   <xsl:template name="ranking-table-script">
+    // The columns with each player's guess in each category
+    const guessFields = categories.map((category, index) => "guess" + index);
+
     const table = new SortableTable(
-        ["link", "rank", ...(ended ? [] : ["bpr", "wpr"]), "scoreText", "timeText"],
+        ["link", "rank", ...(ended ? [] : ["bpr", "wpr"]), "scoreText", ...guessFields,
+            "timeText"],
         1,
         sort => sortColumns[sort] || ['rank'],
         (player, field) =>
             field === "link" ? typeof inPlayer === 'undefined' ? "white" :
                 decidedColors[inPlayer.decided[player.id]] || "silver" :
             field === "timeText" ? player.timeColor() :
+            guessFields.includes(field) ? player.guessColor(guessFields.indexOf(field)) :
             (field === "bpr" || field === "wpr") &amp;&amp; player.bpr === player.wpr ?
                 "silver" : "transparent"
     );
+
+    // Show or hide the guess columns when the check box changes (it is unchecked by default,
+    // but keeps its setting when the page reloads because the results changed)
+    const showGuesses = document.getElementById("showGuesses");
+    function updateGuessColumns() {
+      document.querySelectorAll(".guess").forEach(element =>
+          element.classList.toggle("hidden", !showGuesses.checked));
+    }
+    showGuesses.checked = storage.get(showGuesses.dataset.storageKey) === "true";
+    storage.remove(showGuesses.dataset.storageKey);
+    showGuesses.addEventListener("change", updateGuessColumns);
+    updateGuessColumns();
   </xsl:template>
 
   <xsl:template name="ranking-update-script">
@@ -199,6 +233,8 @@
         }
       }
       update();
+      // The table is filled in now, which changes the size of the page
+      restoreScroll();
       <xsl:if test="$results/awards/@START and not($ended)">
         setInterval(update, 500);
       </xsl:if>
