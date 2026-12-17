@@ -273,6 +273,7 @@
             <tr id="countdown_row" />
           </table>
           <br />
+          <br />
         </A>
       </center>
     </header>
