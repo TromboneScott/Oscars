@@ -2,13 +2,13 @@
 <!-- OSCARS website created by Scott McDonald -->
 <!--
   /categories/all.xml BEFORE all ballots are in: just the list of categories and their
-  nominees (no player picks to show yet).
+  nominees (no player guesses to show yet).
 -->
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
   <xsl:template name="categories-before-ballots">
     <div id="name">Categories</div>
     <br />
-    <i>Players' picks in each category will be loaded after all
+    <i>The guesses in each category will be loaded after all
       ballots are received.</i>
     <br />
     <br />

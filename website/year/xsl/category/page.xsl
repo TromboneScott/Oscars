@@ -4,8 +4,8 @@
   Page for /categories/<name>.xml. This file only decides WHICH view to show:
 
     name="all", before ballots are in   collecting-ballots.xsl  Categories and nominees
-    name="all", after ballots are in    all.xsl                 Results and pick charts
-    name="<a category>"                 detail.xsl              Every player's pick
+    name="all", after ballots are in    all.xsl                 Results and guess charts
+    name="<a category>"                 detail.xsl              Every player's guess
 
   parts.xsl has small pieces shared by those views. (All files are in this category folder.)
 

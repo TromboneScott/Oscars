@@ -4,7 +4,7 @@
   Small pieces shared by the category views (see page.xsl).
 
     /definitions/column/nominee    A nominee's poster and name in a gray table cell.
-    /definitions/column (chart)    The bar chart image of how players picked in a category.
+    /definitions/column (chart)    The bar chart image of how players guessed in a category.
     tie-breaker-note               "Tie Breaker: 3" under a category name. Call it while the
                                    current node is a column from definitions.xml.
 -->

@@ -2,11 +2,11 @@
 <!-- OSCARS website created by Scott McDonald -->
 <!--
   /categories/all.xml once ballots are in: how many players got each category right, and
-  a chart of the picks for every category.
+  a chart of the guesses for every category.
 
     categories-results       The whole view.
     category-results-table   Category / Correct / Wrong / Graph, one row per award.
-    category-charts          A poster strip and pick chart for each category.
+    category-charts          A poster strip and guess chart for each category.
 -->
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
   <xsl:template name="categories-results">
@@ -42,7 +42,7 @@
                 select="$definitions/column[@name = $name]"
                 mode="tieBreaker" />
             </td>
-            <!-- "|Winner 1||Winner 2|" so we can test if a pick is one of the winners -->
+            <!-- "|Winner 1||Winner 2|" so we can test if a guess is one of the winners -->
             <xsl:variable name="winners">
               <xsl:for-each select="nominee">
                 <xsl:value-of select="concat('|', @name, '|')" />
