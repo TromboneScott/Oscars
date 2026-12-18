@@ -27,7 +27,7 @@ import com.opencsv.exceptions.CsvException;
 import oscars.file.XMLFile;
 
 /** The data from the ballot survey - Immutable */
-class Ballots {
+public class Ballots {
     private static final URL RESPONSES_URL = responsesUrl("ResponsesURL.txt");
 
     private static final long SLEEP_MILLIS = TimeUnit.SECONDS.toMillis(10);
@@ -38,17 +38,11 @@ class Ballots {
 
     private final ImmutableCollection<Ballot> latest;
 
-    /** Output either the name and timestamp or the email for each Ballot */
-    public static void main(String[] inArgs) throws Exception {
-        if (inArgs.length == 0)
-            writeNewBallots();
-        else if ("emails".equalsIgnoreCase(inArgs[0]))
-            new Ballots().all.stream().filter(ballot -> !ballot.answer(Column.EMAIL).isEmpty())
-                    .forEach(ballot -> System.out.println(ballot.answer(Column.LAST_NAME) + ", "
-                            + ballot.answer(Column.FIRST_NAME) + " = "
-                            + ballot.answer(Column.EMAIL)));
-        else
-            throw new IllegalArgumentException("Unknown action: " + inArgs[0]);
+    /** Output the name and email of each ballot that has an email */
+    public static void outputEmails() throws IOException, CsvException {
+        new Ballots().all.stream().filter(ballot -> !ballot.answer(Column.EMAIL).isEmpty())
+                .forEach(ballot -> System.out.println(ballot.answer(Column.LAST_NAME) + ", "
+                        + ballot.answer(Column.FIRST_NAME) + " = " + ballot.answer(Column.EMAIL)));
     }
 
     /** Get the URL for the ballot responses */
@@ -105,15 +99,16 @@ class Ballots {
     }
 
     private static void deleteGuesses() throws IOException {
-        for (File file : Stream.concat(Stream.<File>of(XMLFile.BALLOTS_FILE),
-                Column.CATEGORIES.stream().map(Column::chartFile))
+        for (File file : Stream
+                .concat(Stream.of(XMLFile.BALLOTS_FILE),
+                        Column.CATEGORIES.stream().map(Column::chartFile))
                 .collect(ImmutableList.toImmutableList()))
             if (Files.deleteIfExists(file.toPath()))
                 System.out.println("Deleted: " + file);
     }
 
-    private static void writeNewBallots()
-            throws CsvException, IOException, InterruptedException {
+    /** Continuously download the ballot names and timestamps */
+    public static void writeNewBallots() throws CsvException, IOException, InterruptedException {
         deleteGuesses();
         for (LocalDateTime lastTimestamp = null;; Thread.sleep(SLEEP_MILLIS))
             try {

@@ -9,12 +9,12 @@ usage() {
   echo "  -h = Just show Usage"
 }
 
-class="Oscars"
+action=""
 while getopts beh opt
 do
   case $opt in
-    b) class="ballot.Ballots";;
-    e) class="ballot.Ballots emails";;
+    b) action="ballots";;
+    e) action="emails";;
     h) usage
        exit 0;;
     ?) usage >&2
@@ -23,4 +23,4 @@ do
 done
 shift $((OPTIND-1))
 
-java -classpath "$OSCARS_HOME;$OSCARS_HOME/bin;$OSCARS_HOME/lib/*" oscars.$class $*
+java -classpath "$OSCARS_HOME;$OSCARS_HOME/bin;$OSCARS_HOME/lib/*" oscars.Oscars $action $*
