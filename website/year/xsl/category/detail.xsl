@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- OSCARS website created by Scott McDonald -->
 <!--
-  /categories/<name>.xml: one category, with every player's pick.
+  /categories/<name>.xml: one category, with every player's guess.
 
-    category-detail        Name, tie breaker, point value, pick chart. Then the table below.
+    category-detail        Name, tie breaker, point value, guess chart. Then the table below.
     category-ballots-table One row per player, one column per nominee, with a check mark
-                           on the nominee that player picked. Green / red once announced.
+                           on the nominee that player guessed. Green / red once announced.
 
   Parameters of category-ballots-table:
     categoryName        The category's name, e.g. "Best Picture"

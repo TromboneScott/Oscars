@@ -153,7 +153,7 @@ HOW TO HANDLE TIES
 
 Solution:
 
-If there's a tie in a category, all players that picked one of the correct nominees get the
+If there's a tie in a category, all players that guessed one of the correct nominees get the
 point for that category.
 
 
