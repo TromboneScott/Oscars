@@ -20,7 +20,11 @@ import com.google.common.io.Files;
 /** An XML file - Immutable (though the file system itself can change) */
 @SuppressWarnings("serial")
 public final class XMLFile extends File {
+    /** The ballot names/timestamps or the winners in each category */
     public static final XMLFile RESULTS_FILE = new XMLFile(Directory.DATA, "results.xml");
+
+    /** The players' guesses */
+    public static final XMLFile BALLOTS_FILE = new XMLFile(Directory.DATA, "ballots.xml");
 
     /** Create an XMLFile in the (required) directory for the given filename */
     public XMLFile(Directory inDirectory, String inFilename) {

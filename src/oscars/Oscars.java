@@ -34,8 +34,8 @@ public class Oscars {
 
     private static void writeStaticFiles(ImmutableList<Player> inPlayers, Results inResults,
             CategoryChart inCategoryChart) throws IOException {
-        new XMLFile(Directory.DATA, "ballots.xml").write(inPlayers.stream()
-                .map(Player::toBallotElement).reduce(new Element("ballots"), Element::addContent));
+        XMLFile.BALLOTS_FILE.write(inPlayers.stream().map(Player::toBallotElement)
+                .reduce(new Element("ballots"), Element::addContent));
 
         for (Player player : inPlayers)
             new XMLFile(Directory.PLAYERS, player.id() + ".xml").write(player.toElement(),

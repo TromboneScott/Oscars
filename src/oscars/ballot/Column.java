@@ -1,5 +1,6 @@
 package oscars.ballot;
 
+import java.io.File;
 import java.util.Objects;
 
 import org.jdom2.Element;
@@ -69,6 +70,11 @@ public final class Column {
     /** Get the Column instance for the given header */
     public static Column of(String inHeader) {
         return Objects.requireNonNull(MAP.get(inHeader), "Column not defined: " + inHeader);
+    }
+
+    /** The file with the chart of the players' guesses for this Column (if it's a category) */
+    public File chartFile() {
+        return Directory.CATEGORIES.file(name + ".png");
     }
 
     /** Get the JDOM Element for this Column */
