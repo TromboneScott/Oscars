@@ -44,7 +44,15 @@
           display: none;
         }
         .decision.visible {
-          display: inline;
+          display: block;
+        }
+        caption.ranking-info {
+          text-align: left;
+          padding-bottom: 1em;
+        }
+        caption.ranking-info label {
+          display: block;
+          margin-top: 1em;
         }
         .hidden {
           display: none;
