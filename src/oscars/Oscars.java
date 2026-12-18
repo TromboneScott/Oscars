@@ -1,11 +1,15 @@
 package oscars;
 
 import java.io.IOException;
+import java.util.Locale;
 
 import org.jdom2.Element;
+import org.jdom2.JDOMException;
 
 import com.google.common.collect.ImmutableList;
+import com.opencsv.exceptions.CsvException;
 
+import oscars.ballot.Ballots;
 import oscars.ballot.Column;
 import oscars.ballot.MappedBallots;
 import oscars.ballot.Player;
@@ -22,8 +26,32 @@ import oscars.file.XMLFile;
  * @version 7.1
  */
 public class Oscars {
-    /** Prompt for Oscars results, store them and create output files */
+    /**
+     * Run the action given by the optional argument:
+     * <ul>
+     * <li>(none) - Prompt for the Oscars results, store them and create the output files</li>
+     * <li>ballots - Continuously download the ballots, writing only the names and timestamps</li>
+     * <li>emails - Output the emails</li>
+     * </ul>
+     */
     public static void main(String[] inArgs) throws Exception {
+        switch (inArgs.length == 0 ? "" : inArgs[0].toLowerCase(Locale.ROOT)) {
+        case "":
+            updateResults();
+            break;
+        case "ballots":
+            Ballots.writeNewBallots();
+            break;
+        case "emails":
+            Ballots.outputEmails();
+            break;
+        default:
+            throw new IllegalArgumentException("Unknown action: " + inArgs[0]);
+        }
+    }
+
+    /** Prompt for Oscars results, store them and create output files */
+    private static void updateResults() throws CsvException, IOException, JDOMException {
         MappedBallots ballots = new MappedBallots();
         ImmutableList<Player> players = ballots.players();
         CategoryChart categoryChart = new CategoryChart(players);
