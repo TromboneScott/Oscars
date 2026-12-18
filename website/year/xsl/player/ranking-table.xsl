@@ -7,6 +7,10 @@
   A check box above the table shows or hides a column for each category between Score and
   Time. Each cell has the player's guess in that category.
 
+  The text above the table (parameter inInfo) and the check box are in the table's caption, so
+  they are always exactly as wide as the table. The text wraps to the table's width as columns
+  are shown or hidden.
+
   player-table  Writes the empty HTML table, then a <script> that fills it in. The script is
                 assembled from the templates in ranking-script.xsl, in this order:
                   1. ranking-player-script  the Player class
@@ -15,17 +19,20 @@
                   4. ranking-update-script  works out ranks and keeps them up to date
 
   Parameter inPlayer: the player being viewed. Leave it out on the all players page.
+  Parameter inInfo:   the text to show above the table, if any.
 -->
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
   <xsl:template name="player-table">
     <xsl:param name="inPlayer" />
-    <label>
-      <input type="checkbox" id="showGuesses" data-storage-key="showGuesses" />
-      Show all guesses
-    </label>
-    <br />
-    <br />
+    <xsl:param name="inInfo" />
     <table>
+      <caption class="ranking-info">
+        <xsl:copy-of select="$inInfo" />
+        <label>
+          <input type="checkbox" id="showGuesses" data-storage-key="showGuesses" />
+          Show all guesses
+        </label>
+      </caption>
       <thead>
         <tr>
           <th id="link_header" class="sortable header"

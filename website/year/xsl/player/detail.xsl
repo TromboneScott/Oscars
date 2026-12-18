@@ -36,13 +36,13 @@
     <br />
     <br />
     <h3 style="display: inline">Rankings</h3>
-    <xsl:call-template name="player-rankings-legend">
-      <xsl:with-param name="playerName" select="$playerName" />
-    </xsl:call-template>
-    <br />
-    <br />
     <xsl:call-template name="player-table">
       <xsl:with-param name="inPlayer" select="." />
+      <xsl:with-param name="inInfo">
+        <xsl:call-template name="player-rankings-legend">
+          <xsl:with-param name="playerName" select="$playerName" />
+        </xsl:call-template>
+      </xsl:with-param>
     </xsl:call-template>
   </xsl:template>
 
@@ -156,16 +156,16 @@
   <xsl:template name="player-rankings-legend">
     <xsl:param name="playerName" />
     <a class="decision" data-decision="L">
-      <br />Players in <font color="red">red</font> will finish above <xsl:value-of
+      Players in <font color="red">red</font> will finish above <xsl:value-of
         select="$playerName" />
     </a>
     <a class="decision" data-decision="W">
-      <br />Players in <font color="green">green</font> will finish
+      Players in <font color="green">green</font> will finish
       below <xsl:value-of
         select="$playerName" />
     </a>
     <a class="decision" data-decision="T">
-      <br />Players in <font color="SaddleBrown">brown</font> will
+      Players in <font color="SaddleBrown">brown</font> will
       finish tied with <xsl:value-of
         select="$playerName" />
     </a>

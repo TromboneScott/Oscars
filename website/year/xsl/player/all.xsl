@@ -15,22 +15,24 @@
     <h3 style="display: inline">Rankings</h3>
     <br />
     <br />
-    <div class="info">
-      <xsl:if test="not($ended)">
-        <u>BPR / WPR</u> - Best Possible Rank / Worst Possible
-      Rank: If guesses for all remaining <a
-          href="{$rootDir}categories">
-          categories
-        </a>
-      turn out to be correct / incorrect. <br />
-        <br />
-      </xsl:if>
-      <u>
-      Score</u> - One point for each correct <a
-        href="{$rootDir}categories">category</a> plus .1 for tie
-      breaker #1, .01 for #2, .001 for #3, etc. </div>
-    <br />
-    <xsl:call-template name="player-table" />
+    <xsl:call-template name="player-table">
+      <xsl:with-param name="inInfo">
+        <div>
+          <xsl:if test="not($ended)">
+            <u>BPR / WPR</u> - Best Possible Rank / Worst Possible
+          Rank: If guesses for all remaining <a
+              href="{$rootDir}categories">
+              categories
+            </a>
+          turn out to be correct / incorrect. <br />
+            <br />
+          </xsl:if>
+          <u>
+          Score</u> - One point for each correct <a
+            href="{$rootDir}categories">category</a> plus .1 for tie
+          breaker #1, .01 for #2, .001 for #3, etc. </div>
+      </xsl:with-param>
+    </xsl:call-template>
   </xsl:template>
 
   <xsl:template name="winners-grid">
