@@ -19,7 +19,6 @@ import com.google.common.collect.ImmutableSet;
 
 import oscars.ballot.Column;
 import oscars.ballot.Player;
-import oscars.file.Directory;
 
 /** Creates bar graphs of the players' guesses for the nominees of a category - Immutable */
 final class CategoryChart {
@@ -68,7 +67,6 @@ final class CategoryChart {
         renderer.setDefaultItemLabelsVisible(true);
         plot.setRenderer(renderer);
 
-        ChartUtils.saveChartAsPNG(Directory.CATEGORIES.file(inCategory.name() + ".png"), chart,
-                WIDTH, HEIGHT);
+        ChartUtils.saveChartAsPNG(inCategory.chartFile(), chart, WIDTH, HEIGHT);
     }
 }
