@@ -1,7 +1,6 @@
 package oscars;
 
 import java.io.IOException;
-import java.util.Locale;
 
 import org.jdom2.Element;
 import org.jdom2.JDOMException;
@@ -35,19 +34,14 @@ public class Oscars {
      * </ul>
      */
     public static void main(String[] inArgs) throws Exception {
-        switch (inArgs.length == 0 ? "" : inArgs[0].toLowerCase(Locale.ROOT)) {
-        case "":
+        if (inArgs.length == 0)
             updateResults();
-            break;
-        case "ballots":
+        else if ("ballots".equalsIgnoreCase(inArgs[0]))
             Ballots.writeNewBallots();
-            break;
-        case "emails":
+        else if ("emails".equalsIgnoreCase(inArgs[0]))
             Ballots.outputEmails();
-            break;
-        default:
+        else
             throw new IllegalArgumentException("Unknown action: " + inArgs[0]);
-        }
     }
 
     /** Prompt for Oscars results, store them and create output files */
