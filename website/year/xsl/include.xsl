@@ -53,6 +53,10 @@
         caption.ranking-info label {
           display: block;
           margin-top: 1em;
+          text-align: center;
+          /* Centered under the "Rankings" heading: in the width of the table, or in the width of
+             the window when the table is wider (16px is the margins on both sides of the page) */
+          width: min(100%, calc(100vw - 16px));
         }
         .hidden {
           display: none;
