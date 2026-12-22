@@ -5,8 +5,12 @@
   a chart of the guesses for every category.
 
     categories-results       The whole view.
-    category-results-table   Category / Correct / Wrong / Graph, one row per award.
-    category-charts          A poster strip and guess chart for each category.
+    category-results-table   Category / Correct / Wrong / Percentage Correct, one row per award.
+                             The percentage cell is green (left) and red (right) in the ratio of
+                             correct to wrong guesses, or gray until the award is announced.
+    category-charts          A poster strip and guess chart for each category. The box around
+                             them is gray until the award is announced, then red (top) and
+                             green (bottom) in the ratio of wrong to correct guesses.
 -->
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
   <xsl:template name="categories-results">
@@ -20,14 +24,14 @@
   <xsl:template name="category-results-table">
     <xsl:variable name="playerCount"
       select="count($ballots/player)" />
-    <xsl:variable name="graphWidth" select="250" />
+    <xsl:variable name="percentWidth" select="250" />
     <table>
       <thead>
         <tr>
           <th class="header">Category</th>
           <th>Correct</th>
           <th>Wrong</th>
-          <th>Graph</th>
+          <th>Percentage Correct</th>
         </tr>
       </thead>
       <tbody>
@@ -62,23 +66,20 @@
                     <xsl:value-of select="$playerCount - $correct" />
                   </center>
                 </td>
-                <td>
-                  <xsl:variable name="greenWidth"
-                    select="$graphWidth * $correct div $playerCount" />
-                  <img src="/images/bar_green.bmp" height="15"
-                    width="{$greenWidth}" />
-                  <img src="/images/bar_red.bmp" height="15"
-                    width="{$graphWidth - $greenWidth}" />
+                <!-- Green on the left for the players that were right and red on the right for
+                     the players that were wrong, in proportion to how many of each -->
+                <xsl:variable name="correctPercent"
+                  select="100 * $correct div $playerCount" />
+                <td
+                  style="text-align: center; width: {$percentWidth}px; background: linear-gradient(to right, limegreen {$correctPercent}%, red {$correctPercent}%)">
+                  <xsl:value-of select="concat(round($correctPercent), '%')" />
                 </td>
               </xsl:when>
               <xsl:otherwise>
                 <!-- Not announced yet -->
                 <td class="unannounced" />
                 <td class="unannounced" />
-                <td>
-                  <img src="/images/bar_grey.bmp" height="15"
-                    width="{$graphWidth}" />
-                </td>
+                <td class="unannounced" style="width: {$percentWidth}px" />
               </xsl:otherwise>
             </xsl:choose>
           </tr>
@@ -88,7 +89,15 @@
   </xsl:template>
 
   <xsl:template name="category-charts">
+    <xsl:variable name="playerCount" select="count($ballots/player)" />
     <xsl:for-each select="$definitions/column[nominee]">
+      <xsl:variable name="name" select="@name" />
+      <!-- "|Winner 1||Winner 2|" so we can test if a guess is one of the winners -->
+      <xsl:variable name="winners">
+        <xsl:for-each select="$results/awards/category[@name = $name]/nominee">
+          <xsl:value-of select="concat('|', @name, '|')" />
+        </xsl:for-each>
+      </xsl:variable>
       <br />
       <br />
       <br />
@@ -106,6 +115,18 @@
         </tr>
         <tr>
           <td id="rank">
+            <!-- Once announced: red on top for the players that were wrong and green below for
+                 the players that were right, in proportion to how many of each -->
+            <xsl:if test="string($winners) and $playerCount > 0">
+              <xsl:variable name="correct"
+                select="count($ballots/player/category[@name = $name and contains($winners, concat('|', @nominee, '|'))])" />
+              <xsl:variable name="wrongPercent"
+                select="100 * ($playerCount - $correct) div $playerCount" />
+              <xsl:attribute name="style">
+                <xsl:value-of
+                  select="concat('background: linear-gradient(to bottom, red ', $wrongPercent, '%, limegreen ', $wrongPercent, '%)')" />
+              </xsl:attribute>
+            </xsl:if>
             <a id="{@name}" href="{@name}.xml">
               <xsl:apply-templates select="nominee" mode="poster">
                 <xsl:with-param name="category"
