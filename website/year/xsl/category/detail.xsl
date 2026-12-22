@@ -67,6 +67,11 @@
               <xsl:value-of
                 select="concat('background: linear-gradient(to bottom, red ', $wrongPercent, '%, limegreen ', $wrongPercent, '%)')" />
             </xsl:attribute>
+            <!-- A tip for the cell's background. Any tip on an image in it shows instead. -->
+            <xsl:attribute name="title">
+              <xsl:value-of
+                select="concat('Correct Guesses: ', round(100 - $wrongPercent), '%')" />
+            </xsl:attribute>
           </xsl:if>
           <xsl:apply-templates
             select="$categoryDefinition" mode="chart">
