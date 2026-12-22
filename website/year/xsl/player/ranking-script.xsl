@@ -257,9 +257,28 @@
     </xsl:if>
   </xsl:template>
 
-  <!-- Player page only: the rank text, red / green / brown legend and time colors -->
+  <!-- Player page only: the rank text and colors for thermometer , the legend and the time -->
   <xsl:template name="player-page-update-script">
     document.getElementById('player_rank').textContent = inPlayer.rank;
+
+    // Thermometer: red mercury up to the player's rank (rank 1 is the top of the tube and last
+    // place is the bottom of the tube, where the red bulb is), gray above it, and dotted lines at
+    // the best and worst possible ranks unless they are the same.
+    // The positions are given as a fraction of the thermometer's height in CSS (not in pixels),
+    // so they are right even if this runs before the page's style sheet has loaded.
+    // The bulb takes the bottom 32px and rank 1 is at the top of the tube, 2px down.
+    const fraction = rank => players.length > 1 ? (rank - 1) / (players.length - 1) : 0;
+    const mercury = `calc(${fraction(inPlayer.rank)} * (100% - 14px))`;
+    document.getElementById('thermo_tube').style.background =
+        `linear-gradient(to bottom, silver ${mercury}, red ${mercury})`;
+    for (const [id, label, rank] of [['thermo_best', 'Best', inPlayer.bpr],
+                                     ['thermo_worst', 'Worst', inPlayer.wpr]]) {
+      const line = document.getElementById(id);
+      line.style.display = inPlayer.bpr === inPlayer.wpr ? 'none' : 'block';
+      line.style.top = `calc(${fraction(rank)} * (100% - 32px) + 1px)`;
+      line.title = `${label} Possible Rank: ${rank}`;
+    }
+
     if (!ended)
       document.getElementById('possible_rank').textContent =
           inPlayer.wpr === inPlayer.bpr ? 'Rank is Final' :
