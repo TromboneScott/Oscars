@@ -47,15 +47,29 @@
   </xsl:template>
 
   <xsl:template name="player-rank-summary">
-    <table>
-      <tr>
-        <td id="rank">Rank <div id="rank">
-            <a id="player_rank" />
-          </div> Out of <xsl:value-of
-            select="count($ballots/player)" />
-        </td>
-      </tr>
-    </table>
+    <!-- The rank box with a thermometer to the right of it. The mercury is at the player's rank
+         (rank 1 at the top, last place at the bottom). The two dotted lines are the best and
+         worst possible ranks. The script in ranking-script.xsl positions them. -->
+    <div class="rank-with-thermometer">
+      <table>
+        <tr>
+          <td id="rank">Rank <div id="rank">
+              <a id="player_rank" />
+            </div> Out of <xsl:value-of
+              select="count($ballots/player)" />
+          </td>
+        </tr>
+      </table>
+      <div id="thermometer">
+        <div id="thermo_outline_tube" />
+        <div id="thermo_outline_bulb" />
+        <div id="thermo_tube" />
+        <div id="thermo_bulb" />
+        <div id="thermo_best" class="thermo-limit" />
+        <div id="thermo_worst" class="thermo-limit" />
+      </div>
+    </div>
+    <br />
     <br />
     <xsl:if test="not($ended)">
       <a id="possible_rank" />

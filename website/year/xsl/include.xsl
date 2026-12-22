@@ -61,6 +61,60 @@
         .hidden {
           display: none;
         }
+        /* The thermometer to the right of the rank box on a player page: a black outline shape
+           (tube and bulb) with the same shape inset by 2px on top of it for the colors */
+        /* The rank box and the thermometer side by side, centered together as one */
+        .rank-with-thermometer {
+          display: inline-flex;
+          align-items: stretch;
+        }
+        #thermometer {
+          position: relative;
+          flex: none;
+          width: 32px;
+          margin-left: 32px;
+        }
+        #thermometer div {
+          position: absolute;
+        }
+        #thermo_outline_tube {
+          left: 8px;
+          top: 0;
+          width: 16px;
+          bottom: 16px;
+          background: black;
+          border-radius: 8px 8px 0 0;
+        }
+        #thermo_outline_bulb {
+          left: 0;
+          bottom: 0;
+          width: 32px;
+          height: 32px;
+          background: black;
+          border-radius: 50%;
+        }
+        #thermo_tube {
+          left: 10px;
+          top: 2px;
+          width: 12px;
+          bottom: 16px;
+          background: silver;
+          border-radius: 6px 6px 0 0;
+        }
+        #thermo_bulb {
+          left: 2px;
+          bottom: 2px;
+          width: 28px;
+          height: 28px;
+          background: red;
+          border-radius: 50%;
+        }
+        .thermo-limit {
+          display: none;
+          left: -4px;
+          width: 40px;
+          border-top: 2px dotted black;
+        }
       </style>
       <script>
         // Session storage that never throws. Safari blocks storage entirely (every call throws
