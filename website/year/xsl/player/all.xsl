@@ -5,7 +5,9 @@
   far and everyone's ranking.
 
     all-players-rankings  The whole view. Ends with the sortable rankings table.
-    winners-grid          Poster for each award, 6 per row, linking to the category page.
+    winners-grid          Poster for each award, 6 per row, linking to the category page. A cell
+                          is gray until the award is announced, then red (top) and green
+                          (bottom) in the ratio of wrong to correct guesses.
 -->
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
   <xsl:template name="all-players-rankings">
@@ -41,13 +43,33 @@
     </a>
     <table style="table-layout: fixed; width: 600px">
       <xsl:variable name="rowSize" select="6" />
+      <xsl:variable name="playerCount" select="count($ballots/player)" />
       <xsl:for-each
         select="$results/awards/category[position() mod $rowSize = 1]">
         <tr class="unannounced">
           <xsl:for-each
             select=".|following-sibling::category[position() &lt; $rowSize]">
+            <xsl:variable name="name" select="@name" />
+            <!-- "|Winner 1||Winner 2|" so we can test if a guess is one of the winners -->
+            <xsl:variable name="winners">
+              <xsl:for-each select="nominee">
+                <xsl:value-of select="concat('|', @name, '|')" />
+              </xsl:for-each>
+            </xsl:variable>
             <td
               style="text-align: center; vertical-align: top; white-space: normal">
+              <!-- Once announced: red on top for the players that were wrong and green below
+                   for the players that were right, in proportion to how many of each -->
+              <xsl:if test="string($winners) and $playerCount > 0">
+                <xsl:variable name="correct"
+                  select="count($ballots/player/category[@name = $name and contains($winners, concat('|', @nominee, '|'))])" />
+                <xsl:variable name="wrongPercent"
+                  select="100 * ($playerCount - $correct) div $playerCount" />
+                <xsl:attribute name="style">
+                  <xsl:value-of
+                    select="concat('text-align: center; vertical-align: top; white-space: normal; background: linear-gradient(to bottom, red ', $wrongPercent, '%, limegreen ', $wrongPercent, '%)')" />
+                </xsl:attribute>
+              </xsl:if>
               <a id="{@name}"
                 href="{$rootDir}categories/{@name}.xml">
                 <xsl:apply-templates select="nominee"
