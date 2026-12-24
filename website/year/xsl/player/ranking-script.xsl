@@ -262,12 +262,14 @@
     document.getElementById('player_rank').textContent = inPlayer.rank;
 
     // Thermometer: red mercury up to the player's rank (rank 1 is the top of the tube and last
-    // place is the bottom of the tube, where the red bulb is), gray above it, and dotted lines at
-    // the best and worst possible ranks unless they are the same.
+    // place is the bottom of the tube, where the red bulb is), silver above it, and dotted lines
+    // at the best (green) and worst (red) possible ranks unless they are the same.
     // The positions are given as a fraction of the thermometer's height in CSS (not in pixels),
     // so they are right even if this runs before the page's style sheet has loaded.
     // The bulb takes the bottom 32px and rank 1 is at the top of the tube, 2px down.
     const fraction = rank => players.length > 1 ? (rank - 1) / (players.length - 1) : 0;
+    // The thermometer's tip. The dotted lines have their own tips, which show over this one.
+    document.getElementById('thermometer').title = `Rank: ${inPlayer.rank}`;
     const mercury = `calc(${fraction(inPlayer.rank)} * (100% - 14px))`;
     document.getElementById('thermo_tube').style.background =
         `linear-gradient(to bottom, silver ${mercury}, red ${mercury})`;
@@ -279,10 +281,13 @@
       line.title = `${label} Possible Rank: ${rank}`;
     }
 
+    // The best possible rank is green and the worst possible rank is red, like the thermometer's
+    // dotted lines
     if (!ended)
-      document.getElementById('possible_rank').textContent =
+      document.getElementById('possible_rank').innerHTML =
           inPlayer.wpr === inPlayer.bpr ? 'Rank is Final' :
-              `Possible Final Rank: ${inPlayer.bpr} to ${inPlayer.wpr}`;
+              `Possible Final Rank: &lt;span style="color: green">${inPlayer.bpr}&lt;/span> to ` +
+              `&lt;span style="color: red">${inPlayer.wpr}&lt;/span>`;
     document.querySelectorAll('.decision').forEach(element => element.classList
         .toggle('visible', inPlayer.decided.includes(element.dataset.decision)));
     document.querySelectorAll('[id^="totalTime_"]')
