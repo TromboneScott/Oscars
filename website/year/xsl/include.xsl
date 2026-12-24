@@ -61,9 +61,8 @@
         .hidden {
           display: none;
         }
-        /* The thermometer to the right of the rank box on a player page: a black outline shape
-           (tube and bulb) with the same shape inset by 2px on top of it for the colors */
-        /* The rank box and the thermometer side by side, centered together as one */
+        /* The thermometer to the right of the rank box on a player page, side by side and
+           centered together as one */
         .rank-with-thermometer {
           display: inline-flex;
           align-items: stretch;
@@ -77,43 +76,65 @@
         #thermometer div {
           position: absolute;
         }
-        #thermo_outline_tube {
+        /* The tube is open at the bottom, where it runs into the bulb. Its background (set by the
+           script) is silver above the mercury and red for the mercury. */
+        #thermo_tube {
           left: 8px;
           top: 0;
-          width: 16px;
-          bottom: 16px;
-          background: black;
-          border-radius: 8px 8px 0 0;
-        }
-        #thermo_outline_bulb {
-          left: 0;
-          bottom: 0;
-          width: 32px;
-          height: 32px;
-          background: black;
-          border-radius: 50%;
-        }
-        #thermo_tube {
-          left: 10px;
-          top: 2px;
           width: 12px;
           bottom: 16px;
-          background: silver;
-          border-radius: 6px 6px 0 0;
+          border: 2px solid black;
+          border-bottom: none;
+          border-radius: 8px 8px 0 0;
         }
         #thermo_bulb {
-          left: 2px;
-          bottom: 2px;
+          left: 0;
+          bottom: 0;
           width: 28px;
           height: 28px;
-          background: red;
+          border: 2px solid black;
           border-radius: 50%;
+          background: red;
         }
+        /* Covers the top of the bulb's outline where the tube joins it, so the mercury runs
+           from the tube into the bulb */
+        #thermo_joint {
+          left: 10px;
+          width: 12px;
+          bottom: 27px;
+          height: 5px;
+          background: red;
+        }
+        /* A dotted line across the thermometer, 60px wide and centered on it. It is made of three
+           pieces. The best possible rank's line is green all the way across. The worst possible
+           rank's line is red but black inside the thermometer, where it crosses the red mercury. */
         .thermo-limit {
           display: none;
-          left: -4px;
-          width: 40px;
+          left: -14px;
+          width: 60px;
+        }
+        .thermo-limit div {
+          top: 0;
+          height: 0;
           border-top: 2px dotted black;
+        }
+        .thermo-limit div:nth-child(1) {
+          left: 0;
+          width: 22px;
+        }
+        .thermo-limit div:nth-child(2) {
+          left: 22px;
+          width: 16px;
+        }
+        .thermo-limit div:nth-child(3) {
+          left: 38px;
+          width: 22px;
+        }
+        #thermo_best div {
+          border-top-color: green;
+        }
+        #thermo_worst div:nth-child(odd) {
+          border-top-color: red;
         }
       </style>
       <script>

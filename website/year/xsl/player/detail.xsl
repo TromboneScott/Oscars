@@ -61,12 +61,19 @@
         </tr>
       </table>
       <div id="thermometer">
-        <div id="thermo_outline_tube" />
-        <div id="thermo_outline_bulb" />
         <div id="thermo_tube" />
         <div id="thermo_bulb" />
-        <div id="thermo_best" class="thermo-limit" />
-        <div id="thermo_worst" class="thermo-limit" />
+        <div id="thermo_joint" />
+        <div id="thermo_best" class="thermo-limit">
+          <div />
+          <div />
+          <div />
+        </div>
+        <div id="thermo_worst" class="thermo-limit">
+          <div />
+          <div />
+          <div />
+        </div>
       </div>
     </div>
     <br />
