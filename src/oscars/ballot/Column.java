@@ -13,9 +13,8 @@ import oscars.file.XMLFile;
 
 /** A column from the ballot - Immutable */
 public final class Column {
-    private static final XMLFile DEFINITIONS_FILE = new XMLFile(Directory.DATA, "definitions.xml");
-
-    private static final ImmutableMap<String, Column> MAP = readMap();
+    private static final ImmutableMap<String, Column> MAP = readMap(
+            new XMLFile(Directory.DATA, "definitions.xml"));
 
     /** All the columns in ballot order */
     static final ImmutableList<Column> ALL = ImmutableList.copyOf(MAP.values());
@@ -48,12 +47,12 @@ public final class Column {
     }
 
     /** Read the columns from the definitions file, keyed by name in ballot order */
-    private static ImmutableMap<String, Column> readMap() {
+    private static ImmutableMap<String, Column> readMap(XMLFile inDefinitionsFile) {
         try {
-            return DEFINITIONS_FILE.read().getChildren("column").stream().map(Column::new)
+            return inDefinitionsFile.read().getChildren("column").stream().map(Column::new)
                     .collect(ImmutableMap.toImmutableMap(Column::name, column -> column));
         } catch (Exception e) {
-            throw new RuntimeException("Unable to read definitions file: " + DEFINITIONS_FILE, e);
+            throw new RuntimeException("Unable to read definitions file: " + inDefinitionsFile, e);
         }
     }
 
@@ -74,7 +73,7 @@ public final class Column {
 
     /** The file with the chart of the players' guesses for this Column (if it's a category) */
     public File chartFile() {
-        return Directory.CATEGORIES.file(name + ".png");
+        return Directory.CATEGORIES.file(name() + ".png");
     }
 
     /** Get the JDOM Element for this Column */
