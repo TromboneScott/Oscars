@@ -1,6 +1,9 @@
 package oscars;
 
+import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.util.stream.Stream;
 
 import org.jdom2.Element;
 import org.jdom2.JDOMException;
@@ -25,6 +28,9 @@ import oscars.file.XMLFile;
  * @version 7.1
  */
 public class Oscars {
+    /** The ballots submitted by the players */
+    private static final XMLFile BALLOTS_FILE = new XMLFile(Directory.DATA, "ballots.xml");
+
     /**
      * Run the action given by the optional argument:
      * <ul>
@@ -37,7 +43,7 @@ public class Oscars {
         if (inArgs.length == 0)
             updateResults();
         else if ("ballots".equalsIgnoreCase(inArgs[0]))
-            Ballots.writeNewBallots();
+            writeNewBallots();
         else if ("emails".equalsIgnoreCase(inArgs[0]))
             Ballots.outputEmails();
         else
@@ -56,7 +62,7 @@ public class Oscars {
 
     private static void writeStaticFiles(ImmutableList<Player> inPlayers, Results inResults,
             CategoryChart inCategoryChart) throws IOException {
-        XMLFile.BALLOTS_FILE.write(inPlayers.stream().map(Player::toBallotElement)
+        BALLOTS_FILE.write(inPlayers.stream().map(Player::toBallotElement)
                 .reduce(new Element("ballots"), Element::addContent));
 
         for (Player player : inPlayers)
@@ -68,5 +74,14 @@ public class Oscars {
             new XMLFile(Directory.CATEGORIES, category.name() + ".xml").write(category.toElement(),
                     "../xsl/category/page.xsl");
         }
+    }
+
+    private static void writeNewBallots() throws IOException, CsvException, InterruptedException {
+        for (File file : Stream
+                .concat(Stream.of(BALLOTS_FILE), Column.CATEGORIES.stream().map(Column::chartFile))
+                .collect(ImmutableList.toImmutableList()))
+            if (Files.deleteIfExists(file.toPath()))
+                System.out.println("Deleted: " + file);
+        Ballots.writeNewBallots();
     }
 }

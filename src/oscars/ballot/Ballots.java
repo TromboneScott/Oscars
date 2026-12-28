@@ -1,6 +1,5 @@
 package oscars.ballot;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.URL;
@@ -98,18 +97,8 @@ public class Ballots {
         return latest;
     }
 
-    private static void deleteGuesses() throws IOException {
-        for (File file : Stream
-                .concat(Stream.of(XMLFile.BALLOTS_FILE),
-                        Column.CATEGORIES.stream().map(Column::chartFile))
-                .collect(ImmutableList.toImmutableList()))
-            if (Files.deleteIfExists(file.toPath()))
-                System.out.println("Deleted: " + file);
-    }
-
     /** Continuously download the ballot names and timestamps */
     public static void writeNewBallots() throws CsvException, IOException, InterruptedException {
-        deleteGuesses();
         for (LocalDateTime lastTimestamp = null;; Thread.sleep(SLEEP_MILLIS))
             try {
                 ImmutableCollection<Ballot> ballots = new Ballots().latest;
