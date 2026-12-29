@@ -273,7 +273,21 @@
                     }
                   });
               }
-              setInterval(checkForUpdate, 3 * 1000);
+
+              // To save bandwidth, check every 30 seconds until the show starts or it is 15
+              // minutes before the scheduled start (the curtain), and then every 3 seconds
+              const showStarted = <xsl:value-of select="boolean($results/awards/@START)" />;
+              function pollDelay() {
+                return showStarted || start - Date.now() &lt;= 15 * 60 * 1000 ?
+                    3 * 1000 : 30 * 1000;
+              }
+              function scheduleCheck() {
+                setTimeout(function() {
+                  checkForUpdate();
+                  scheduleCheck();
+                }, pollDelay());
+              }
+              scheduleCheck();
 
               // Check for updates when the page becomes visible
               document.addEventListener("visibilitychange", checkForUpdate);
