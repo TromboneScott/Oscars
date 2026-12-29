@@ -186,7 +186,7 @@
         if (tempElapsed > elapsed) {
           elapsed = tempElapsed;
 
-          <xsl:if test="$results/awards/@START">
+          <xsl:if test="$started">
             <xsl:call-template name="running-time-script">
               <xsl:with-param name="inPlayer" select="$inPlayer" />
             </xsl:call-template>
@@ -235,7 +235,7 @@
       update();
       // The table is filled in now, which changes the size of the page
       restoreScroll();
-      <xsl:if test="$results/awards/@START and not($ended)">
+      <xsl:if test="$started and not($ended)">
         setInterval(update, 500);
       </xsl:if>
     });

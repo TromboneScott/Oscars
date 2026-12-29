@@ -101,7 +101,7 @@ public class Ballots {
     public static void writeNewBallots() throws CsvException, IOException, InterruptedException {
         for (LocalDateTime lastTimestamp = null;; Thread.sleep(SLEEP_MILLIS))
             try {
-                ImmutableCollection<Ballot> ballots = new Ballots().latest;
+                ImmutableCollection<Ballot> ballots = new Ballots().latest();
                 LocalDateTime maxTimestamp = ballots.stream().map(Ballot::timestamp)
                         .max(LocalDateTime::compareTo).orElse(LocalDateTime.MIN);
                 if (lastTimestamp == null || lastTimestamp.isBefore(maxTimestamp)) {

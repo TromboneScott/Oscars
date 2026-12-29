@@ -10,6 +10,7 @@
     select="document(concat($rootDir, 'data/mappings.xml'))/mappings" />
   <xsl:variable name="ballots"
     select="document(concat($rootDir, 'data/ballots.xml'))/ballots" />
+  <xsl:variable name="started" select="boolean($results/awards/@START)" />
   <xsl:variable name="ended" select="boolean($results/awards/@END)" />
   <xsl:template name="header">
     <xsl:comment>OSCARS website created by Scott McDonald</xsl:comment>
@@ -217,7 +218,7 @@
           readModified(function(updated) {
             // Get the start time (actual or scheduled) of the broadcast
             readStart(function(start) {
-              <xsl:if test="not($results/awards/@START)">
+              <xsl:if test="not($started)">
                 const units = [
                   { label: "Second", size: 60 },
                   { label: "Minute", size: 60 },
@@ -276,16 +277,15 @@
 
               // To save bandwidth, check every 30 seconds until the show starts or it is 15
               // minutes before the scheduled start (the curtain), and then every 3 seconds
-              const showStarted = <xsl:value-of select="boolean($results/awards/@START)" />;
               function pollDelay() {
-                return showStarted || start - Date.now() &lt;= 15 * 60 * 1000 ?
-                    3 * 1000 : 30 * 1000;
+                return <xsl:value-of select="$started" /> ||
+                    start - Date.now() &lt;= 15 * 60 * 1000 ? 3 : 30;
               }
               function scheduleCheck() {
                 setTimeout(function() {
                   checkForUpdate();
                   scheduleCheck();
-                }, pollDelay());
+                }, pollDelay() * 1000);
               }
               scheduleCheck();
 
@@ -433,7 +433,9 @@
   </xsl:template>
   <xsl:template match="player" mode="playerName">
     <xsl:value-of
-      select="concat(@lastName, substring(', ', 1, 2 * number(string-length(@firstName) and string-length(@lastName))), @firstName)" />
+      select="concat(@lastName,
+          substring(', ', 1, 2 * number(string-length(@firstName) and string-length(@lastName))),
+          @firstName)" />
   </xsl:template>
   <xsl:template match="/ballots/player" mode="playerURL">
     <xsl:value-of select="concat($rootDir, 'players/', @id, '.xml')" />

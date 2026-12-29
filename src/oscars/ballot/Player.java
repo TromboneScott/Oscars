@@ -30,7 +30,7 @@ public final class Player {
 
     /** Get the JDOM Element for this Player */
     public Element toElement() {
-        return new Element("player").setAttribute("id", id);
+        return new Element("player").setAttribute("id", id());
     }
 
     /** Get the JDOM Element for this Player's Ballot */
