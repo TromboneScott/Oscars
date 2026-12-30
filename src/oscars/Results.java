@@ -6,6 +6,7 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -48,8 +49,8 @@ public class Results {
      */
     Results(ImmutableMap<Column, ImmutableMap<String, String>> inNomineeMap,
             CategoryChart inCategoryChart) throws JDOMException, IOException {
-        nomineeMap = inNomineeMap;
-        categoryChart = inCategoryChart;
+        nomineeMap = Objects.requireNonNull(inNomineeMap);
+        categoryChart = Objects.requireNonNull(inCategoryChart);
         Element awardsDOM = Optional.ofNullable(
                 XMLFile.RESULTS_FILE.exists() ? XMLFile.RESULTS_FILE.read().getChild("awards")
                         : null)

@@ -1,7 +1,7 @@
 package oscars.ballot;
 
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.Function;
 
 import org.jdom2.Element;
 
@@ -13,9 +13,9 @@ public final class Player {
 
     private final Ballot ballot;
 
-    /** Create a Player with their answers mapped to website values */
-    Player(Function<Column, String> inAnswerMapper) {
-        ballot = new Ballot(Column.ALL.stream().map(inAnswerMapper).toArray(String[]::new));
+    /** Create a Player from a Ballot with its answers already mapped to website values */
+    Player(Ballot inMappedBallot) {
+        ballot = Objects.requireNonNull(inMappedBallot);
     }
 
     /** Get the id of this Player */

@@ -3,6 +3,7 @@ package oscars;
 import java.awt.Color;
 import java.awt.Paint;
 import java.io.IOException;
+import java.util.Objects;
 
 import org.jfree.chart.ChartFactory;
 import org.jfree.chart.ChartUtils;
@@ -38,7 +39,7 @@ final class CategoryChart {
 
     /** Create a CategoryChart that charts the guesses of the given players */
     CategoryChart(ImmutableList<Player> inPlayers) {
-        players = inPlayers;
+        players = Objects.requireNonNull(inPlayers);
     }
 
     /** Write a bar graph for the given category coloring the given winners (if any) and losers */

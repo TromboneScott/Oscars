@@ -41,8 +41,10 @@ public final class MappedBallots extends Ballots {
     /** The players with their answers mapped to the website values */
     public ImmutableList<Player> players() {
         return latest().stream()
-                .map(ballot -> new Player(column -> columnMaps.get(column)
-                        .getOrDefault(ballot.answer(column), ballot.answer(column))))
+                .map(ballot -> new Player(new Ballot(Column.ALL.stream()
+                        .map(column -> columnMaps.get(column).getOrDefault(ballot.answer(column),
+                                ballot.answer(column)))
+                        .toArray(String[]::new))))
                 .collect(ImmutableList.toImmutableList());
     }
 
