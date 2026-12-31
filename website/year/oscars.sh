@@ -23,4 +23,4 @@ do
 done
 shift $((OPTIND-1))
 
-java -classpath "$OSCARS_HOME;$OSCARS_HOME/bin;$OSCARS_HOME/lib/*" oscars.Oscars $action $*
+java -classpath "$OSCARS_HOME/config;$OSCARS_HOME/bin;$OSCARS_HOME/lib/*" oscars.Oscars $action $*

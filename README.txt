@@ -43,9 +43,9 @@ Create Google Form:
   e. Choose Link = Form Responses 1 (the tab name) and Embed = Comma-separated values (.csv)
   f. Check box for "Automatically republish when changes are made"
   g. Click "Start Publishing"
-  h. Create file ResponsesURL.txt in the same folder as this README.txt (if not already there)
-  i. Copy and paste the URL for the sheet as the only line in ResponsesURL.txt
-  j. DO NOT add ResponsesURL.txt to Git because anyone with this URL can access all the responses
+  h. Create or update config/ResponsesURL.txt from the main Oscars folder
+    i.  Copy and paste the URL for the sheet as the only line in the file
+    ii. DO NOT add this file to Git because anyone with this URL can access all the responses
 
 Download 100x148 pixel pictures for Google Form for all categories
 1. Go to imdb.com
