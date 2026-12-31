@@ -3,6 +3,7 @@ package oscars;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.Locale;
 import java.util.stream.Stream;
 
 import org.jdom2.Element;
@@ -77,9 +78,10 @@ public class Oscars {
     }
 
     private static void writeNewBallots() throws IOException, CsvException, InterruptedException {
-        for (File file : Stream
-                .concat(Stream.of(BALLOTS_FILE), Column.CATEGORIES.stream().map(Column::chartFile))
-                .collect(ImmutableList.toImmutableList()))
+        for (File file : Stream.concat(
+                Directory.CATEGORIES.files().stream()
+                        .filter(file -> file.getName().toLowerCase(Locale.ROOT).endsWith(".png")),
+                Stream.of(BALLOTS_FILE)).collect(ImmutableList.toImmutableList()))
             if (Files.deleteIfExists(file.toPath()))
                 System.out.println("Deleted: " + file);
         Ballots.writeNewBallots();
